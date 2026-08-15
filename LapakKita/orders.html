@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Riwayat Pesanan</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight">Riwayat Pesanan</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="handleManualSync()" title="Refresh Status dari Server GAS API" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1 text-xs font-bold">
+          <span class="material-symbols-outlined text-xl">refresh</span>
+        </button>
+
+        <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+          <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="max-w-2xl mx-auto px-4 mt-2 flex gap-2 overflow-x-auto hide-scrollbar">
+      <button onclick="filterStatus('ALL')" class="status-tab px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm transition-all whitespace-nowrap">Semua</button>
+      <button onclick="filterStatus('PENDING')" class="status-tab px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 transition-all whitespace-nowrap">Proses</button>
+      <button onclick="filterStatus('SUCCESS')" class="status-tab px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 transition-all whitespace-nowrap">Sukses</button>
+      <button onclick="filterStatus('FAILED')" class="status-tab px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 transition-all whitespace-nowrap">Gagal</button>
+      <button onclick="filterStatus('MUTASI')" class="status-tab px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 transition-all whitespace-nowrap">Mutasi LapakPay</button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-3">
+    <div id="ordersList" class="space-y-3">
+      <!-- Order items rendered here -->
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 glass-nav border-t border-slate-200/80 dark:border-slate-800/80 py-2.5 pb-safe shadow-xl">
+    <div class="max-w-2xl mx-auto flex justify-around items-center px-4">
+      <a href="index.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">home</span>
+        <span class="text-[11px] font-semibold">Home</span>
+      </a>
+
+      <a href="catalog.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">grid_view</span>
+        <span class="text-[11px] font-semibold">Katalog</span>
+      </a>
+
+      <a href="orders.html" class="flex flex-col items-center justify-center px-4 py-1 text-emerald-600 dark:text-emerald-400 font-extrabold">
+        <span class="material-symbols-outlined text-2xl mb-0.5 filled">receipt_long</span>
+        <span class="text-[11px]">Pesanan</span>
+      </a>
+
+      <a href="profile.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">person</span>
+        <span class="text-[11px] font-semibold">Profil</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let activeFilter = 'ALL';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderOrdersUI();
+      await syncOrdersFromGas();
+    });
+
+    function filterStatus(status) {
+      console.log('filterStatus dipanggil dengan status:', status);
+      activeFilter = status;
+      document.querySelectorAll('.status-tab').forEach(tab => {
+        const onclickAttr = tab.getAttribute('onclick') || '';
+        if (onclickAttr.includes(`'${status}'`)) {
+          tab.className = 'status-tab px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm transition-all whitespace-nowrap';
+        } else {
+          tab.className = 'status-tab px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 transition-all whitespace-nowrap';
+        }
+      });
+
+      if (status === 'MUTASI') {
+        renderMutasiOrdersUI();
+        return;
+      }
+
+      renderOrdersUI();
+    }
+    window.filterStatus = filterStatus;
+
+    async function handleManualSync() {
+      showToast('Memperbarui riwayat pesanan Anda...', 'info');
+      await syncOrdersFromGas();
+      showToast('Status transaksi berhasil diperbarui!', 'success');
+    }
+
+    async function syncOrdersFromGas() {
+      const syncBadge = document.getElementById('syncIndicator');
+      if (syncBadge) syncBadge.classList.remove('hidden');
+
+      const historyRaw = localStorage.getItem('lapakkita_order_history');
+      if (!historyRaw) {
+        if (syncBadge) syncBadge.classList.add('hidden');
+        return;
+      }
+
+      let history = [];
+      try {
+        history = JSON.parse(historyRaw);
+      } catch (e) {
+        if (syncBadge) syncBadge.classList.add('hidden');
+        return;
+      }
+
+      if (!Array.isArray(history) || history.length === 0) {
+        if (syncBadge) syncBadge.classList.add('hidden');
+        return;
+      }
+
+      // Check mutasi backend for any REFUND records
+      let refundSet = new Set();
+      const user = (typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn()) ? LapakkitaAuth.getUser() : null;
+      if (user && user.email && window.LapakkitaAPI) {
+        try {
+          const mutasiRes = await window.LapakkitaAPI.getMutasi(user.email);
+          let mutasiData = [];
+          if (mutasiRes) {
+            if (Array.isArray(mutasiRes.data)) mutasiData = mutasiRes.data;
+            else if (Array.isArray(mutasiRes)) mutasiData = mutasiRes;
+            else if (Array.isArray(mutasiRes.mutasi)) mutasiData = mutasiRes.mutasi;
+          }
+          mutasiData.forEach(m => {
+            const j = String(m.jenis || m.type || m.kategori || '').toUpperCase();
+            const ref = String(m.ref_id || m.id || m.trxId || '').trim();
+            const ket = String(m.keterangan || m.description || '').toUpperCase();
+            if (j.includes('REFUND') || ket.includes('REFUND') || ket.includes('DIREFUND')) {
+              if (ref) refundSet.add(ref);
+              const match = ket.match(/LK-[A-ZA-Z0-9_-]+/i);
+              if (match) refundSet.add(match[0]);
+            }
+          });
+        } catch (e) {
+          console.warn('Gagal cek mutasi refund:', e);
+        }
+      }
+
+      let updatedCount = 0;
+
+      for (let i = 0; i < history.length; i++) {
+        const order = history[i];
+        const ref_id = order.ref_id || order.trxId;
+
+        // Check if ref_id matches refund mutasi
+        if (ref_id && refundSet.has(ref_id)) {
+          history[i].status = 'REFUND';
+          history[i].rawStatus = 'Gagal / Direfund';
+          history[i].isRefund = true;
+          updatedCount++;
+          continue;
+        }
+
+        const currentStatusUpper = (order.status || order.rawStatus || '').toUpperCase();
+        if ((currentStatusUpper === 'PAID' || currentStatusUpper === 'SUKSES' || currentStatusUpper === 'SUCCESS' || currentStatusUpper === 'GAGAL' || currentStatusUpper === 'FAILED' || currentStatusUpper === 'REFUND') && order.sn) {
+          continue;
+        }
+
+        if (ref_id) {
+          const api = window.LapakkitaAPI || window['LapakkitaAPI'];
+          if (!api) continue;
+          const res = await api.checkRealtimeStatus(ref_id);
+          if (res.success && res.data) {
+            const rawStatus = res.data.transaksi_status || res.data.status || '';
+            const sn = res.data.sn || '';
+
+            let normalizedStatus = 'PENDING';
+            const sLower = rawStatus.toLowerCase();
+            if (sLower.includes('refund') || sLower.includes('direfund')) {
+              normalizedStatus = 'REFUND';
+              history[i].isRefund = true;
+            } else if (sLower.includes('sukses') || sLower.includes('success')) {
+              normalizedStatus = 'SUCCESS';
+            } else if (sLower.includes('gagal') || sLower.includes('failed')) {
+              normalizedStatus = 'FAILED';
+            } else if (sLower.includes('pending') || sLower.includes('proses') || sLower.includes('menunggu')) {
+              normalizedStatus = 'PENDING';
+            }
+
+            history[i].status = normalizedStatus;
+            history[i].rawStatus = rawStatus || (normalizedStatus === 'REFUND' ? 'Gagal / Direfund' : normalizedStatus);
+            if (sn) history[i].sn = sn;
+            updatedCount++;
+          }
+        }
+      }
+
+      if (updatedCount > 0) {
+        localStorage.setItem('lapakkita_order_history', JSON.stringify(history));
+
+        const currentOrderRaw = localStorage.getItem('lapakkita_current_order');
+        if (currentOrderRaw) {
+          try {
+            const currOrder = JSON.parse(currentOrderRaw);
+            const matchingUpdated = history.find(o => (o.ref_id || o.trxId) === (currOrder.ref_id || currOrder.trxId));
+            if (matchingUpdated) {
+              localStorage.setItem('lapakkita_current_order', JSON.stringify({
+                ...currOrder,
+                status: matchingUpdated.status,
+                rawStatus: matchingUpdated.rawStatus,
+                isRefund: matchingUpdated.isRefund,
+                sn: matchingUpdated.sn
+              }));
+            }
+          } catch(e) {}
+        }
+
+        renderOrdersUI();
+      }
+
+      if (syncBadge) syncBadge.classList.add('hidden');
+    }
+
+    function renderOrdersUI() {
+      const container = document.getElementById('ordersList');
+      const historyRaw = localStorage.getItem('lapakkita_order_history');
+
+      let history = historyRaw ? JSON.parse(historyRaw) : [
+        {
+          ref_id: 'LK-84920194',
+          trxId: 'LK-84920194',
+          productName: 'Weekly Diamond Pass MLBB',
+          targetId: '123456789 (2041)',
+          price: 27500,
+          status: 'SUCCESS',
+          rawStatus: 'Sukses',
+          sn: 'Aquera. Refid: DZS91823901',
+          createdAt: new Date().toISOString()
+        },
+        {
+          ref_id: 'LK-71930122',
+          trxId: 'LK-71930122',
+          productName: 'Token PLN 20.000',
+          targetId: '320194029104',
+          price: 20200,
+          status: 'PENDING',
+          rawStatus: 'Pending',
+          createdAt: new Date(Date.now() - 3600000).toISOString()
+        }
+      ];
+
+      if (activeFilter !== 'ALL') {
+        history = history.filter(o => {
+          const s = (o.status || o.rawStatus || '').toUpperCase();
+          if (activeFilter === 'SUCCESS') return (s === 'PAID' || s === 'SUKSES' || s === 'SUCCESS') && !o.isRefund && !s.includes('REFUND');
+          if (activeFilter === 'FAILED') return s === 'GAGAL' || s === 'FAILED' || s === 'REFUND' || o.isRefund || s.includes('REFUND');
+          if (activeFilter === 'PENDING') return s === 'PENDING_PAYMENT' || s === 'PENDING' || s === 'PROSES' || s === 'MENUNGGU';
+          return true;
+        });
+      }
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <span class="material-symbols-outlined text-4xl text-slate-400 mb-1">inbox</span>
+            <p class="text-sm font-extrabold font-display text-slate-700 dark:text-slate-300">Belum Ada Pesanan</p>
+            <p class="text-xs text-slate-400">Lakukan transaksi top up produk digital pertama Anda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = history.map(order => {
+        const s = (order.status || order.rawStatus || '').toUpperCase();
+        const isRefund = order.isRefund || s.includes('REFUND') || s.includes('DIREFUND');
+        const isSuccess = !isRefund && (s === 'PAID' || s === 'SUKSES' || s === 'SUCCESS');
+        const isFailed = !isRefund && (s === 'GAGAL' || s === 'FAILED');
+
+        let badgeClass = 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-400/40';
+        let badgeLabel = order.rawStatus || 'Menunggu / Proses';
+
+        if (isRefund) {
+          badgeClass = 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-400/40';
+          badgeLabel = 'Gagal / Direfund';
+        } else if (isSuccess) {
+          badgeClass = 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-400/40';
+          badgeLabel = 'Sukses';
+        } else if (isFailed) {
+          badgeClass = 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-400/40';
+          badgeLabel = 'Gagal';
+        }
+
+        const refId = order.ref_id || order.trxId || 'LK-ORDER';
+        const snHtml = order.sn ? `
+          <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3 space-y-1">
+            <div class="flex justify-between items-center text-[10px] font-extrabold text-slate-400 uppercase font-display">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs text-emerald-500">key</span> Serial Number (SN) / Ref Digiflazz:</span>
+              <button type="button" onclick="copySn('${order.sn.replace(/'/g, "\\'")}')" class="text-emerald-600 dark:text-emerald-400 hover:underline font-bold text-[10px] flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-xs">content_copy</span> Salin
+              </button>
+            </div>
+            <p class="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 break-all select-all">${order.sn}</p>
+          </div>
+        ` : '';
+
+        const priceDisplayHtml = isRefund
+          ? `<div class="text-right">
+               <p class="text-sm font-black font-display text-rose-500 line-through">${formatRupiah(order.price || order.harga_jual || 0)}</p>
+               <span class="text-[10px] font-extrabold text-rose-500 block">Direfund</span>
+             </div>`
+          : `<p class="text-sm font-black font-display text-emerald-600 dark:text-emerald-400">${formatRupiah(order.price || order.harga_jual || 0)}</p>`;
+
+        const orderJsonEscaped = JSON.stringify(order).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3.5 neon-glow-hover transition-all">
+            <div class="flex justify-between items-center pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-slate-400">tag</span>
+                <span>${refId}</span>
+              </span>
+              <span class="text-[10px] font-extrabold px-3 py-0.5 rounded-full border ${badgeClass} font-display">${badgeLabel}</span>
+            </div>
+
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-xs font-extrabold font-display text-slate-900 dark:text-white">${order.productName || order.sku_code || 'Produk Digital'}</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Target: <span class="font-semibold text-slate-800 dark:text-slate-200">${order.targetId || order.customer_no}</span></p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-'}</p>
+              </div>
+              ${priceDisplayHtml}
+            </div>
+
+            ${snHtml}
+
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2 items-center">
+              ${isRefund
+                ? `<a href="success.html" onclick="localStorage.setItem('lapakkita_current_order', '${orderJsonEscaped}')" class="px-4 py-2 bg-slate-800 text-rose-300 hover:bg-slate-700 rounded-xl text-xs font-extrabold transition-colors font-display">Lihat Status</a>`
+                : isSuccess 
+                ? `<a href="success.html" onclick="localStorage.setItem('lapakkita_current_order', '${orderJsonEscaped}')" class="px-4 py-2 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-xs font-extrabold hover:bg-slate-800 transition-colors font-display">Lihat Struk</a>`
+                : isFailed
+                ? `<span class="text-xs font-bold text-rose-500">Transaksi Gagal</span>`
+                : `<a href="payment.html" onclick="localStorage.setItem('lapakkita_current_order', '${orderJsonEscaped}')" class="px-4 py-2 bg-emerald-600 dark:bg-emerald-500 text-white rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition-colors font-display">Bayar Sekarang</a>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copySn(snText) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(snText).then(() => {
+          showToast('Serial Number (SN) berhasil disalin!', 'success');
+        });
+      } else {
+        showToast(`SN: ${snText}`, 'info');
+      }
+    }
+
+    async function renderMutasiOrdersUI() {
+      console.log('Tombol Mutasi diklik!');
+      const container = document.getElementById('ordersList');
+      if (!container) return;
+
+      const user = (typeof LapakkitaAuth !== 'undefined') ? LapakkitaAuth.getUser() : null;
+      if (!user || !user.email) {
+        console.error("Gagal: User email tidak ditemukan di localStorage!");
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <span class="material-symbols-outlined text-4xl text-emerald-500 mb-1">account_circle</span>
+            <p class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Gagal Memuat Data Pengguna</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">Silakan masuk dengan akun Google Anda untuk melihat riwayat mutasi Saldo LapakPay.</p>
+            <a href="profile.html" class="inline-block px-4 py-2 bg-emerald-600 dark:bg-emerald-500 text-white rounded-xl text-xs font-extrabold font-display shadow-sm">Masuk Akun</a>
+          </div>
+        `;
+        return;
+      }
+      console.log("Memanggil API Mutasi untuk email:", user.email);
+
+      // Display loading spinner & shimmer
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 text-center space-y-3">
+          <div class="flex justify-center items-center gap-2 text-emerald-500 font-extrabold text-xs font-display">
+            <span class="material-symbols-outlined text-xl animate-spin">sync</span>
+            <span>Mengambil Data Mutasi LapakPay...</span>
+          </div>
+          <div class="space-y-2 pt-2">
+            <div class="h-12 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+            <div class="h-12 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+            <div class="h-12 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+          </div>
+        </div>
+      `;
+
+      try {
+        const webhookUrl = localStorage.getItem('lapakkita_n8n_webhook_url') || 'https://script.google.com/macros/s/AKfycbxRgnDgrnXS_Gu2E1Gj7LYBG9tuBMdkTXWl-pJe0pfaPI_vjQXZ9HOXfksgBoru5zrALg/exec';
+        const separator = webhookUrl.includes('?') ? '&' : '?';
+        const url = `${webhookUrl}${separator}action=mutasi&email=${encodeURIComponent(user.email)}`;
+        console.log("[MutasiUI] Fetching URL:", url);
+
+        const response = await fetch(url);
+        const json = await response.json();
+        console.log("[MutasiUI] Respon JSON:", json);
+
+        let data = [];
+        if (json) {
+          if (json.data && Array.isArray(json.data)) {
+            data = json.data;
+          } else if (Array.isArray(json)) {
+            data = json;
+          } else if (json.mutasi && Array.isArray(json.mutasi)) {
+            data = json.mutasi;
+          }
+        }
+
+        if (data.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <span class="material-symbols-outlined text-4xl text-slate-400 mb-1">history</span>
+              <p class="text-sm font-extrabold font-display text-slate-700 dark:text-slate-300">Belum Ada Mutasi Saldo</p>
+              <p class="text-xs text-slate-400">Riwayat pengisian (topup) dan penggunaan saldo LapakPay akan tampil di sini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3 transition-all">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-xs font-extrabold font-display text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-emerald-500 text-base">history</span> Riwayat Mutasi Saldo (${data.length})
+              </h3>
+              <button onclick="renderMutasiOrdersUI()" type="button" class="text-slate-400 hover:text-emerald-500 transition-colors p-1" title="Refresh Mutasi">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${data.map(item => {
+                const jenisVal = String(item.jenis || item.type || item.kategori || '').toUpperCase();
+                const nominalVal = parseFloat(item.nominal !== undefined ? item.nominal : (item.amount !== undefined ? item.amount : 0));
+                
+                const isPlus = jenisVal.includes('TOPUP') || jenisVal.includes('REFUND') || jenisVal.includes('PLUS') || (nominalVal > 0 && !jenisVal.includes('PEMBELIAN'));
+                const badgeClass = isPlus 
+                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' 
+                  : 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400';
+                const sign = isPlus ? '+' : '-';
+                const icon = isPlus ? 'add_circle' : 'remove_circle';
+                const absAmt = Math.abs(nominalVal);
+                const formattedAmt = typeof formatRupiah === 'function' ? formatRupiah(absAmt) : 'Rp' + absAmt.toLocaleString('id-ID');
+
+                const rawDate = item.timestamp || item.date || item.createdAt || '';
+                const dateStr = rawDate ? new Date(rawDate).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Terbaru';
+                const refIdStr = item.ref_id || item.id || item.trxId || '';
+                const targetUrl = refIdStr ? `success.html?ref_id=${encodeURIComponent(refIdStr)}` : 'success.html';
+                const itemJsonEscaped = JSON.stringify(item).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+
+                return `
+                  <a href="${targetUrl}" onclick="saveMutasiItemToStorage(${itemJsonEscaped})" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 transition-all block">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                      <div class="w-10 h-10 rounded-xl ${badgeClass} border flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-xl">${icon}</span>
+                      </div>
+                      <div class="overflow-hidden">
+                        <p class="text-xs font-bold text-slate-900 dark:text-white font-display truncate">${item.keterangan || item.description || 'Mutasi Saldo'}</p>
+                        <p class="text-[10px] text-slate-400 font-medium mt-0.5">${dateStr} ${refIdStr ? '• ' + refIdStr : ''}</p>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-xs font-black font-display ${isPlus ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-200'}">${sign}${formattedAmt}</p>
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${isPlus ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">${jenisVal || 'MUTASI'}</span>
+                    </div>
+                  </a>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error("[MutasiUI] Error Fetch Mutasi:", err);
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <span class="material-symbols-outlined text-4xl text-rose-500 mb-1">warning</span>
+            <p class="text-sm font-extrabold font-display text-slate-700 dark:text-slate-300">Gagal Mengambil Data Mutasi</p>
+            <p class="text-xs text-slate-400">${err.message || 'Terjadi kesalahan jaringan.'}</p>
+          </div>
+        `;
+      }
+    }
+
+    if (typeof window.saveMutasiItemToStorage !== 'function') {
+      window.saveMutasiItemToStorage = function(item) {
+        if (!item) return;
+        const refId = item.ref_id || item.id || item.trxId || '';
+        const jenisVal = String(item.jenis || item.type || item.kategori || '').toUpperCase();
+        const nominalVal = Number(item.nominal !== undefined ? item.nominal : (item.amount || 0));
+        const statusStr = String(item.status || jenisVal || 'Sukses').toUpperCase();
+        const isRefundOrFailed = statusStr.includes('GAGAL') || statusStr.includes('FAILED') || jenisVal.includes('REFUND');
+        
+        const user = (typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn()) ? LapakkitaAuth.getUser() : null;
+
+        const orderObj = {
+          ref_id: refId,
+          trxId: refId,
+          productName: item.keterangan || item.description || (jenisVal ? 'Mutasi ' + jenisVal : 'Mutasi LapakPay'),
+          targetId: item.email || (user ? user.email : '-'),
+          paymentMethod: 'LapakPay Saldo',
+          status: isRefundOrFailed ? 'REFUND' : 'SUCCESS',
+          isRefund: isRefundOrFailed,
+          price: Math.abs(nominalVal),
+          createdAt: item.timestamp || item.date || item.createdAt || new Date().toISOString()
+        };
+        localStorage.setItem('lapakkita_current_order', JSON.stringify(orderObj));
+      };
+    }
+  </script>
+</body>
+</html>

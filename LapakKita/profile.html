@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Profil & Pengaturan</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between">
+      <h1 class="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight">Profil & Pengaturan</h1>
+      <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+        <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Profile & Auth Card Container -->
+    <div id="profileContainer"></div>
+
+    <!-- Help & Support Section -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3 transition-all">
+      <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Bantuan & Dukungan</h2>
+
+      <div class="space-y-2">
+        <a href="https://wa.me/6281234567890" target="_blank" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-emerald-500 text-xl">chat</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900 dark:text-white font-display">Customer Service WhatsApp</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Layanan bantuan 24/7</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+        </a>
+
+        <div onclick="showToast('Fitur FAQ Siap Digunakan', 'info')" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-emerald-500 text-xl">help</span>
+            <div>
+              <p class="text-xs font-bold text-slate-900 dark:text-white font-display">Pusat Bantuan / FAQ</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Panduan transaksi dan masalah umum</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Isi Saldo LapakPay (QRIS Kode Unik) -->
+  <div id="topUpModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+            <span class="material-symbols-outlined text-lg">add_card</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Isi Saldo LapakPay</h3>
+            <p class="text-[10px] text-slate-400">Pembayaran Otomatis QRIS Kode Unik</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTopUpModal()" class="p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Preset Nominal Buttons -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Pilih Preset Nominal</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="selectPresetTopUp(10000, this)" class="topup-preset-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 font-display text-left hover:border-emerald-500 transition-all">
+            <p class="text-[10px] text-slate-400 font-semibold">Top-Up</p>
+            <p class="text-xs font-black text-slate-900 dark:text-white">Rp10.000</p>
+          </button>
+          <button type="button" onclick="selectPresetTopUp(20000, this)" class="topup-preset-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 font-display text-left hover:border-emerald-500 transition-all">
+            <p class="text-[10px] text-slate-400 font-semibold">Top-Up</p>
+            <p class="text-xs font-black text-slate-900 dark:text-white">Rp20.000</p>
+          </button>
+          <button type="button" onclick="selectPresetTopUp(50000, this)" class="topup-preset-btn p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 font-display text-left transition-all">
+            <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Populer</p>
+            <p class="text-xs font-black text-slate-900 dark:text-white">Rp50.000</p>
+          </button>
+          <button type="button" onclick="selectPresetTopUp(100000, this)" class="topup-preset-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 font-display text-left hover:border-emerald-500 transition-all">
+            <p class="text-[10px] text-slate-400 font-semibold">Top-Up</p>
+            <p class="text-xs font-black text-slate-900 dark:text-white">Rp100.000</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual Input -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Atau Nominal Kustom (Min. Rp5.000)</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400 font-display">Rp</span>
+          <input id="manualTopupInput" type="number" min="5000" step="1000" oninput="handleManualTopUpInput(this)" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl pl-10 pr-4 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-emerald-500 outline-none" placeholder="50000"/>
+        </div>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex justify-between items-center text-xs">
+        <span class="text-slate-500 dark:text-slate-400 font-medium">Nominal Top-Up:</span>
+        <span id="topupBaseText" class="font-extrabold text-slate-900 dark:text-white font-display text-sm">Rp50.000</span>
+      </div>
+
+      <button id="btnSubmitTopUp" type="button" onclick="submitTopUp()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-lg transition-all font-display flex items-center justify-center gap-2">
+        <span>Lanjut Top-Up QRIS</span>
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 glass-nav border-t border-slate-200/80 dark:border-slate-800/80 py-2.5 pb-safe shadow-xl">
+    <div class="max-w-2xl mx-auto flex justify-around items-center px-4">
+      <a href="index.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">home</span>
+        <span class="text-[11px] font-semibold">Home</span>
+      </a>
+
+      <a href="catalog.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">grid_view</span>
+        <span class="text-[11px] font-semibold">Katalog</span>
+      </a>
+
+      <a href="orders.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">receipt_long</span>
+        <span class="text-[11px] font-semibold">Pesanan</span>
+      </a>
+
+      <a href="profile.html" class="flex flex-col items-center justify-center px-4 py-1 text-emerald-600 dark:text-emerald-400 font-extrabold">
+        <span class="material-symbols-outlined text-2xl mb-0.5 filled">person</span>
+        <span class="text-[11px]">Profil</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let selectedPresetNominal = 50000;
+
+    function openTopUpModal() {
+      const modal = document.getElementById('topUpModal');
+      if (modal) {
+        updateTopUpSummary();
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeTopUpModal() {
+      const modal = document.getElementById('topUpModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectPresetTopUp(nominal, btnEl) {
+      selectedPresetNominal = nominal;
+      document.getElementById('manualTopupInput').value = '';
+      
+      document.querySelectorAll('.topup-preset-btn').forEach(btn => {
+        btn.className = 'topup-preset-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 font-display text-left hover:border-emerald-500 transition-all';
+      });
+      if (btnEl) {
+        btnEl.className = 'topup-preset-btn p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 font-display text-left transition-all';
+      }
+      updateTopUpSummary();
+    }
+
+    function handleManualTopUpInput(inputEl) {
+      const val = parseInt(inputEl.value) || 0;
+      if (val > 0) {
+        selectedPresetNominal = val;
+        document.querySelectorAll('.topup-preset-btn').forEach(btn => {
+          btn.className = 'topup-preset-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 font-display text-left hover:border-emerald-500 transition-all';
+        });
+      }
+      updateTopUpSummary();
+    }
+
+    function updateTopUpSummary() {
+      const manualVal = parseInt(document.getElementById('manualTopupInput').value) || 0;
+      const base = manualVal > 0 ? manualVal : selectedPresetNominal;
+      const formatted = typeof formatRupiah === 'function' ? formatRupiah(base) : 'Rp' + base.toLocaleString('id-ID');
+      const el = document.getElementById('topupBaseText');
+      if (el) el.textContent = formatted;
+    }
+
+    async function submitTopUp() {
+      const loggedIn = typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn();
+      const user = loggedIn ? LapakkitaAuth.getUser() : null;
+
+      if (!loggedIn || !user || !user.email) {
+        showToast('Silakan masuk dengan akun Google Anda terlebih dahulu.', 'error');
+        return;
+      }
+
+      const manualVal = parseInt(document.getElementById('manualTopupInput').value) || 0;
+      const baseNominal = manualVal > 0 ? manualVal : selectedPresetNominal;
+
+      if (baseNominal < 5000) {
+        showToast('Nominal Top-Up minimal Rp 5.000', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitTopUp') || document.querySelector('#topUpModal button[onclick="submitTopUp()"]');
+      const originalBtnHtml = btn ? btn.innerHTML : '';
+
+      const setBtnLoading = (loading) => {
+        if (!btn) return;
+        if (loading) {
+          btn.disabled = true;
+          btn.classList.add('opacity-70', 'cursor-not-allowed', 'pointer-events-none');
+          btn.innerHTML = `
+            <span class="material-symbols-outlined text-sm animate-spin">sync</span>
+            <span>Memproses... Mohon Tunggu</span>
+          `;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70', 'cursor-not-allowed', 'pointer-events-none');
+          btn.innerHTML = originalBtnHtml || `
+            <span>Lanjut Top-Up QRIS</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          `;
+        }
+      };
+
+      setBtnLoading(true);
+
+      // Generate Kode Unik QRIS (Random 1 - 200) saat tombol submit diklik
+      const uniqueCode = Math.floor(Math.random() * 200) + 1;
+      const totalBayar = baseNominal + uniqueCode;
+      const refId = 'LK-TOPUP-' + Math.floor(10000000 + Math.random() * 90000000);
+
+      showToast('Membuat instruksi pembayaran QRIS Top-Up...', 'info');
+
+      const webhookUrl = localStorage.getItem('lapakkita_n8n_webhook_url') || 'https://script.google.com/macros/s/AKfycbxRgnDgrnXS_Gu2E1Gj7LYBG9tuBMdkTXWl-pJe0pfaPI_vjQXZ9HOXfksgBoru5zrALg/exec';
+
+      const topUpOrderData = {
+        ref_id: refId,
+        trxId: refId,
+        productName: `Top-Up Saldo LapakPay (Rp${baseNominal.toLocaleString('id-ID')})`,
+        targetId: user.email,
+        customer_no: user.email,
+        sku_code: 'TOPUP_LAPAKPAY',
+        price: totalBayar,
+        harga_jual: totalBayar,
+        paymentMethod: 'QRIS',
+        payment_method: 'QRIS',
+        email: user.email,
+        status: 'PENDING',
+        uniqueCode: uniqueCode,
+        baseNominal: baseNominal,
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem('lapakkita_current_order', JSON.stringify(topUpOrderData));
+
+      const history = JSON.parse(localStorage.getItem('lapakkita_order_history') || '[]');
+      history.unshift(topUpOrderData);
+      localStorage.setItem('lapakkita_order_history', JSON.stringify(history));
+
+      let returnedRefId = refId;
+
+      try {
+        const params = new URLSearchParams();
+        params.append('action', 'CREATE_TOPUP');
+        params.append('email', user.email);
+        params.append('nominal', totalBayar);
+        params.append('harga_jual', totalBayar);
+        params.append('price', totalBayar);
+        params.append('payment_method', 'QRIS');
+        params.append('paymentMethod', 'QRIS');
+        params.append('customer_no', user.email);
+        params.append('sku_code', 'TOPUP_LAPAKPAY');
+        params.append('ref_id', refId);
+
+        console.log('[TopUp] Submitting form-urlencoded payload:', params.toString());
+
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body: params.toString()
+        });
+        const resJson = await res.json();
+        console.log('[TopUp] Server Response:', resJson);
+
+        if (resJson && (resJson.ref_id || (resJson.data && resJson.data.ref_id))) {
+          returnedRefId = resJson.ref_id || resJson.data.ref_id;
+        }
+
+        showToast('Instruksi Top-Up dibuat! Mengalihkan...', 'success');
+        closeTopUpModal();
+        setTimeout(() => {
+          window.location.href = `payment.html?ref_id=${encodeURIComponent(returnedRefId)}`;
+        }, 600);
+
+      } catch (err) {
+        console.warn('[TopUp] Fetch warning:', err);
+        showToast('Mengalihkan ke pembayaran QRIS Top-Up...', 'info');
+        closeTopUpModal();
+        setTimeout(() => {
+          window.location.href = `payment.html?ref_id=${encodeURIComponent(refId)}`;
+        }, 700);
+      } finally {
+        setTimeout(() => {
+          setBtnLoading(false);
+        }, 1500);
+      }
+    }
+    function renderProfileState() {
+      const container = document.getElementById('profileContainer');
+      if (!container) return;
+
+      const loggedIn = typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn();
+      const user = loggedIn ? LapakkitaAuth.getUser() : null;
+      const balance = loggedIn ? LapakkitaAuth.getBalance() : 0;
+
+      if (!loggedIn) {
+        container.innerHTML = `
+          <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4 text-center">
+            <div class="w-14 h-14 bg-emerald-500/15 text-emerald-500 rounded-2xl flex items-center justify-center mx-auto border border-emerald-500/20">
+              <span class="material-symbols-outlined text-3xl">account_circle</span>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white">Belum Masuk Akun</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">Masuk dengan akun Google Anda untuk mengelola profil, melihat Saldo LapakPay, dan riwayat pesanan.</p>
+            </div>
+            <div id="googleBtnContainerProfile" class="flex justify-center pt-2 min-h-[44px]"></div>
+          </section>
+        `;
+
+        setTimeout(() => {
+          if (typeof LapakkitaAuth !== 'undefined') {
+            LapakkitaAuth.initGoogleAuth('googleBtnContainerProfile');
+          }
+        }, 150);
+      } else {
+        const avatarHtml = user && user.picture 
+          ? `<img src="${user.picture}" alt="${user.name}" class="w-14 h-14 rounded-2xl border-2 border-emerald-500 object-cover shadow-sm">`
+          : `<div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center font-black font-display text-xl text-emerald-600 dark:text-emerald-400">${(user ? user.name : 'U').charAt(0).toUpperCase()}</div>`;
+
+        container.innerHTML = `
+          <!-- Profile Header Card -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 flex items-center gap-4 shadow-sm transition-all">
+            ${avatarHtml}
+            <div class="overflow-hidden">
+              <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">${user.name}</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">${user.email}</p>
+              <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-extrabold rounded-full">
+                <span class="material-symbols-outlined text-[12px]">verified</span> Akun Google Terverifikasi
+              </span>
+            </div>
+          </section>
+
+          <!-- Saldo Info Card -->
+          <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-4.5 shadow-lg flex items-center justify-between border border-slate-700/60">
+            <div>
+              <p class="text-xs font-semibold text-slate-300">Saldo LapakPay</p>
+              <h3 id="userBalance" class="text-xl font-black font-display text-emerald-400 mt-0.5">${formatRupiah(balance)}</h3>
+            </div>
+            <button onclick="openTopUpModal()" type="button" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all font-display flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">add_card</span> Top Up
+            </button>
+          </section>
+
+          <!-- Riwayat Mutasi Saldo Section -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3 transition-all">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold font-display text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-emerald-500 text-lg">history</span> Riwayat Mutasi Saldo
+              </h3>
+              <button onclick="fetchAndRenderMutasi()" type="button" class="text-slate-400 hover:text-emerald-500 transition-colors p-1" title="Refresh Mutasi">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+              </button>
+            </div>
+
+            <div id="mutasiListContainer" class="space-y-2">
+              <div class="space-y-2 py-1">
+                <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+                <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Logout Button Card -->
+          <button type="button" onclick="LapakkitaAuth.logout()" class="w-full flex items-center justify-center gap-2 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 font-extrabold text-xs transition-all hover:bg-rose-100 dark:hover:bg-rose-900/40 font-display">
+            <span class="material-symbols-outlined text-base">logout</span> Keluar dari Akun Google
+          </button>
+        `;
+
+        setTimeout(() => {
+          fetchAndRenderMutasi();
+        }, 50);
+      }
+    }
+
+    async function fetchAndRenderMutasi() {
+      const container = document.getElementById('mutasiListContainer');
+      if (!container) return;
+
+      const user = (typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn()) ? LapakkitaAuth.getUser() : null;
+      if (!user || !user.email) return;
+
+      container.innerHTML = `
+        <div class="space-y-2 py-1">
+          <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+          <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+        </div>
+      `;
+
+      try {
+        let data = [];
+        if (typeof LapakkitaAPI !== 'undefined' && typeof LapakkitaAPI.getMutasi === 'function') {
+          const res = await LapakkitaAPI.getMutasi(user.email);
+          if (res && res.status === "sukses" && Array.isArray(res.data)) {
+            data = res.data;
+          } else if (res && Array.isArray(res.data)) {
+            data = res.data;
+          } else if (Array.isArray(res)) {
+            data = res;
+          }
+        }
+
+        // 1. Bersihkan / kosongkan container sebelum render data mutasi
+        container.innerHTML = '';
+
+        // 2. Empty state handler
+        if (!data || data.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-5 text-slate-400">
+              <span class="material-symbols-outlined text-2xl mb-1 text-slate-400/60">receipt</span>
+              <p class="text-xs font-semibold">Belum ada riwayat mutasi saldo.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Helper function for saving clicked mutasi item to localStorage
+        window.saveMutasiItemToStorage = function(item) {
+          if (!item) return;
+          const refId = item.ref_id || item.id || item.trxId || '';
+          const jenisVal = String(item.jenis || item.type || item.kategori || '').toUpperCase();
+          const nominalVal = Number(item.nominal !== undefined ? item.nominal : (item.amount || 0));
+          const statusStr = String(item.status || jenisVal || 'Sukses').toUpperCase();
+          const isRefundOrFailed = statusStr.includes('GAGAL') || statusStr.includes('FAILED') || jenisVal.includes('REFUND');
+          
+          const user = (typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn()) ? LapakkitaAuth.getUser() : null;
+
+          const orderObj = {
+            ref_id: refId,
+            trxId: refId,
+            productName: item.keterangan || item.description || (jenisVal ? 'Mutasi ' + jenisVal : 'Mutasi LapakPay'),
+            targetId: item.email || (user ? user.email : '-'),
+            paymentMethod: 'LapakPay Saldo',
+            status: isRefundOrFailed ? 'REFUND' : 'SUCCESS',
+            isRefund: isRefundOrFailed,
+            price: Math.abs(nominalVal),
+            createdAt: item.timestamp || item.date || item.createdAt || new Date().toISOString()
+          };
+          localStorage.setItem('lapakkita_current_order', JSON.stringify(orderObj));
+        };
+
+        // 3. Mapping data dengan key JSON backend yang benar (jenis, nominal, keterangan, timestamp, status)
+        container.innerHTML = data.map(item => {
+          const jenis = (item.jenis || item.type || 'MUTASI').toUpperCase();
+          const nominalVal = Number(item.nominal !== undefined ? item.nominal : (item.amount || 0));
+          const isPlus = jenis === 'TOPUP' || jenis === 'REFUND' || (nominalVal > 0 && !jenis.includes('PEMBELIAN'));
+          
+          const badgeClass = isPlus 
+            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' 
+            : 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400';
+          const sign = isPlus ? '+' : '-';
+          const icon = isPlus ? 'add_circle' : 'remove_circle';
+          const formattedAmt = typeof formatRupiah === 'function' ? formatRupiah(Math.abs(nominalVal)) : 'Rp' + Math.abs(nominalVal).toLocaleString('id-ID');
+          
+          const rawDate = item.timestamp || item.date || item.createdAt;
+          let dateStr = 'Terbaru';
+          if (rawDate) {
+            try {
+              const d = new Date(rawDate);
+              if (!isNaN(d.getTime())) {
+                dateStr = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+              }
+            } catch(e) {}
+          }
+
+          const description = item.keterangan || item.description || (jenis + ' ' + (item.ref_id || ''));
+          const statusText = item.status || jenis;
+          const refId = item.ref_id || item.id || item.trxId || '';
+          const targetUrl = refId ? `success.html?ref_id=${encodeURIComponent(refId)}` : 'success.html';
+          const itemJsonEscaped = JSON.stringify(item).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+
+          return `
+            <a href="${targetUrl}" onclick="saveMutasiItemToStorage(${itemJsonEscaped})" class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 transition-all block">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl ${badgeClass} border flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-lg">${icon}</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-900 dark:text-white font-display">${description}</p>
+                  <p class="text-[10px] text-slate-400 font-medium">${dateStr}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-black font-display ${isPlus ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-200'}">${sign}${formattedAmt}</p>
+                <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${isPlus ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">${statusText}</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('[Mutasi] Failed to render mutasi:', err);
+        container.innerHTML = `
+          <div class="text-center py-5 text-slate-400">
+            <span class="material-symbols-outlined text-2xl mb-1 text-amber-500">warning</span>
+            <p class="text-xs font-semibold">Gagal memuat riwayat mutasi saldo.</p>
+            <button onclick="fetchAndRenderMutasi()" type="button" class="mt-2 text-[11px] text-emerald-500 underline font-bold">Coba Lagi</button>
+          </div>
+        `;
+      }
+    }
+
+    window.updateProfileUI = renderProfileState;
+    window.addEventListener('lapakkita:auth-changed', renderProfileState);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProfileState();
+    });
+  </script>
+</body>
+</html>

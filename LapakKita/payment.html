@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Pembayaran QRIS</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="checkout.html" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight">Instruksi Pembayaran</h1>
+          <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Scan QRIS All Payment 24/7</p>
+        </div>
+      </div>
+
+      <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+        <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Timer Countdown Banner -->
+    <section class="bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 rounded-3xl p-4 flex justify-between items-center text-amber-900 dark:text-amber-300">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl text-amber-600 dark:text-amber-400">timer</span>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-amber-800 dark:text-amber-400">Selesaikan pembayaran dalam</p>
+          <p id="timer" class="text-lg font-black font-display text-amber-900 dark:text-amber-200">14:59</p>
+        </div>
+      </div>
+      <span class="text-[11px] font-extrabold px-3 py-1 bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded-full font-display backdrop-blur-md">Menunggu Bayar</span>
+    </section>
+
+    <!-- QRIS Card Display -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 text-center space-y-4 shadow-sm transition-all">
+      <div class="flex justify-center items-center gap-2 mb-1">
+        <span class="font-black text-xl tracking-wider text-slate-900 dark:text-white font-display">QRIS</span>
+        <span class="text-xs font-semibold text-slate-400">| Pembayaran Standar Nasional</span>
+      </div>
+
+      <!-- QR Code Visual with Laser Scan effect -->
+      <div class="relative w-72 mx-auto rounded-3xl shadow-md overflow-hidden border-2 border-emerald-500/30 bg-white p-3">
+        <div class="laser-scanner"></div>
+        <img src="assets/images/qris.jpg" alt="QRIS Maming Shop" class="w-full h-auto object-contain rounded-2xl">
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Scan menggunakan GoPay, OVO, DANA, BCA, Mandiri, dll.</p>
+        
+        <!-- Nominal Transaksi yang Harus Ditransfer -->
+        <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 mt-3 max-w-sm mx-auto space-y-1.5 shadow-sm">
+          <p class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-display">Total Nominal Pembayaran</p>
+          <div class="flex items-center justify-center gap-2.5">
+            <span id="qrisNominalDisplay" class="text-3xl sm:text-4xl font-black font-display text-emerald-600 dark:text-emerald-400 tracking-tight">Rp27.500</span>
+            <button type="button" onclick="copyPureNominal()" class="p-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-all flex items-center justify-center gap-1.5 font-display text-xs font-extrabold shadow-sm active:scale-95" title="Salin Murni Angka Nominal">
+              <span class="material-symbols-outlined text-base">content_copy</span>
+              <span>Salin</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">Transfer tepat sesuai nominal hingga 3 digit terakhir</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order Detail Info -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3 transition-all">
+      <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider font-display">Detail Transaksi</h3>
+      
+      <div class="flex justify-between items-center text-xs">
+        <span class="text-slate-500 dark:text-slate-400 font-medium">Nomor Pesanan</span>
+        <div class="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+          <span id="trxIdText">LK-84920194</span>
+          <button onclick="copyToClipboard(document.getElementById('trxIdText').textContent, 'Nomor Pesanan')" class="text-emerald-600 dark:text-emerald-400 hover:opacity-80">
+            <span class="material-symbols-outlined text-sm">content_copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center text-xs">
+        <span class="text-slate-500 dark:text-slate-400 font-medium">Produk</span>
+        <span id="productText" class="font-bold text-slate-900 dark:text-white">Weekly Diamond Pass MLBB</span>
+      </div>
+
+      <div class="flex justify-between items-center text-xs">
+        <span class="text-slate-500 dark:text-slate-400 font-medium">Target ID / No HP</span>
+        <span id="targetText" class="font-bold text-slate-900 dark:text-white">123456789 (2041)</span>
+      </div>
+
+      <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 font-display">Total Pembayaran</span>
+        <span id="totalText" class="text-lg font-black font-display text-emerald-600 dark:text-emerald-400">Rp27.500</span>
+      </div>
+    </section>
+
+    <!-- Action Check Status & Auto Polling Indicator -->
+    <div class="space-y-2.5 pt-2">
+      <div class="flex items-center justify-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 py-2.5 px-4 rounded-2xl">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+        <span class="font-display">Auto-Polling aktif: Mengecek status pembayaran otomatis setiap 2 detik...</span>
+      </div>
+
+      <button type="button" onclick="verifyPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 font-display">
+        <span class="material-symbols-outlined text-xl">sync</span>
+        <span>Cek Status Pembayaran Manual</span>
+      </button>
+
+      <a href="index.html" class="block w-full text-center text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 py-2">
+        Bayar Nanti / Kembali ke Beranda
+      </a>
+    </div>
+
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let currentTrxId = 'LK-84920194';
+    let currentRawNominal = 27500;
+    let pollingInterval = null;
+    let timerInterval = null;
+    let isRedirecting = false;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const orderRaw = localStorage.getItem('lapakkita_current_order');
+      if (orderRaw) {
+        const order = JSON.parse(orderRaw);
+        currentTrxId = order.ref_id || order.trxId || currentTrxId;
+        currentRawNominal = Number(order.price || order.harga_jual || 0);
+
+        document.getElementById('trxIdText').textContent = currentTrxId;
+        document.getElementById('productText').textContent = order.productName || order.sku_code || 'Produk Digital';
+        document.getElementById('targetText').textContent = order.targetId || order.customer_no || '-';
+
+        const formattedAmt = typeof formatRupiah === 'function' ? formatRupiah(currentRawNominal) : 'Rp' + currentRawNominal;
+        document.getElementById('totalText').textContent = formattedAmt;
+        
+        const qrisNominalEl = document.getElementById('qrisNominalDisplay');
+        if (qrisNominalEl) {
+          qrisNominalEl.textContent = formattedAmt;
+        }
+      }
+
+      startTimer(15 * 60);
+      startAutoPolling();
+    });
+
+    function copyPureNominal() {
+      if (!currentRawNominal || currentRawNominal <= 0) {
+        showToast('Nominal transaksi tidak valid', 'error');
+        return;
+      }
+
+      const pureNumberStr = String(currentRawNominal);
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(pureNumberStr).then(() => {
+          showToast(`Nominal ${pureNumberStr} tersalin!`, 'success');
+        }).catch(() => {
+          fallbackCopyText(pureNumberStr);
+        });
+      } else {
+        fallbackCopyText(pureNumberStr);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Nominal ${text} tersalin!`, 'success');
+      } catch (err) {
+        showToast('Gagal menyalin nominal', 'error');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function startTimer(durationSeconds) {
+      let timer = durationSeconds;
+      const el = document.getElementById('timer');
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const minutes = Math.floor(timer / 60);
+        const seconds = timer % 60;
+        if (el) el.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (--timer < 0) {
+          clearInterval(timerInterval);
+          stopAutoPolling();
+          if (el) el.textContent = "WAKTU HABIS";
+        }
+      }, 1000);
+    }
+
+    function stopAutoPolling() {
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+      }
+    }
+
+    function startAutoPolling() {
+      stopAutoPolling();
+      console.log(`[AutoPolling] Started auto-polling status every 2s for ref_id: ${currentTrxId}`);
+      
+      // Pengecekan awal lebih cepat setelah 500ms, kemudian berulang setiap 2000ms (2 detik)
+      setTimeout(checkStatusAuto, 500);
+      pollingInterval = setInterval(checkStatusAuto, 2000);
+    }
+
+    async function checkStatusAuto() {
+      if (isRedirecting) {
+        stopAutoPolling();
+        return;
+      }
+
+      const webhookUrl = localStorage.getItem('lapakkita_n8n_webhook_url') || 'https://script.google.com/macros/s/AKfycbxRgnDgrnXS_Gu2E1Gj7LYBG9tuBMdkTXWl-pJe0pfaPI_vjQXZ9HOXfksgBoru5zrALg/exec';
+      const separator = webhookUrl.includes('?') ? '&' : '?';
+      const checkUrl = `${webhookUrl}${separator}action=check_status&ref_id=${encodeURIComponent(currentTrxId)}&trxId=${encodeURIComponent(currentTrxId)}`;
+
+      console.log(`[AutoPolling] Checking payment status in background (2s interval):`, checkUrl);
+
+      try {
+        const res = await fetch(checkUrl);
+        if (res.ok) {
+          const json = await res.json();
+          console.log(`[AutoPolling] Background check response:`, json);
+
+          // Extract status strictly from backend JSON response
+          const statusStr = json && json.data && json.data.status 
+            ? String(json.data.status) 
+            : String((json && json.status) || '');
+
+          const upperStatus = statusStr.trim().toUpperCase();
+
+          // STRICT CHECK: Redirect ONLY IF status is 'SUKSES', 'SUCCESS', or 'PAID'
+          if (upperStatus === 'SUKSES' || upperStatus === 'SUCCESS' || upperStatus === 'PAID') {
+            handlePaymentSuccess(json);
+          } else if (upperStatus === 'GAGAL' || upperStatus === 'FAILED' || upperStatus === 'EXPIRED' || upperStatus === 'CANCELLED') {
+            console.log(`[AutoPolling] Transaksi selesai dengan status '${statusStr}'. Polling dihentikan.`);
+            stopAutoPolling();
+            if (typeof showToast === 'function') showToast(`Status pembayaran: ${statusStr}`, 'error');
+          } else {
+            console.log(`[AutoPolling] Status transaksi '${statusStr || 'Pending'}' (Belum Sukses). User tetap di payment.html.`);
+          }
+        }
+      } catch (err) {
+        console.warn(`[AutoPolling] Background check error (retrying in 2s):`, err.message);
+      }
+    }
+
+    function handlePaymentSuccess(data) {
+      if (isRedirecting) return;
+      isRedirecting = true;
+
+      stopAutoPolling();
+
+      console.log(`[AutoPolling] Pembayaran Berhasil! Redirecting to success.html...`);
+      showToast('Pembayaran berhasil dikonfirmasi!', 'success');
+
+      // Update current order in localStorage
+      const orderRaw = localStorage.getItem('lapakkita_current_order');
+      if (orderRaw) {
+        const order = JSON.parse(orderRaw);
+        order.status = 'SUCCESS';
+        order.rawStatus = 'Sukses';
+        if (data && (data.sn || data.snToken || (data.data && data.data.sn))) {
+          order.sn = data.sn || data.snToken || (data.data && data.data.sn);
+        }
+        localStorage.setItem('lapakkita_current_order', JSON.stringify(order));
+      }
+
+      // Update order history item status
+      const historyRaw = localStorage.getItem('lapakkita_order_history');
+      if (historyRaw) {
+        try {
+          const history = JSON.parse(historyRaw);
+          const idx = history.findIndex(h => h.ref_id === currentTrxId || h.trxId === currentTrxId);
+          if (idx !== -1) {
+            history[idx].status = 'SUCCESS';
+            history[idx].rawStatus = 'Sukses';
+            if (data && (data.sn || data.snToken || (data.data && data.data.sn))) {
+              history[idx].sn = data.sn || data.snToken || (data.data && data.data.sn);
+            }
+            localStorage.setItem('lapakkita_order_history', JSON.stringify(history));
+          }
+        } catch (e) {}
+      }
+
+      setTimeout(() => {
+        window.location.href = `success.html?ref_id=${encodeURIComponent(currentTrxId)}`;
+      }, 800);
+    }
+
+    async function verifyPayment() {
+      showToast('Mengecek status pembayaran ke server...', 'info');
+      await checkStatusAuto();
+    }
+
+    // Memory Leak Cleanup when user leaves page or closes tab
+    window.addEventListener('beforeunload', stopAutoPolling);
+    window.addEventListener('pagehide', stopAutoPolling);
+  </script>
+</body>
+</html>

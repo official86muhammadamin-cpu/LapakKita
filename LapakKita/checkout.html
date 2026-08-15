@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Form Pembelian & Checkout</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-36 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="catalog.html" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0">
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </a>
+        <div id="headerBrandLogoWrapper" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-center overflow-hidden shrink-0 hidden">
+          <img id="headerBrandLogo" src="" alt="Brand Logo" class="w-full h-full object-contain p-1.5" onerror="document.getElementById('headerBrandLogoWrapper').classList.add('hidden')"/>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerMainTitle" class="text-base sm:text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight truncate">Pengisian Produk</h1>
+          <p id="subTitle" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">Top-Up Digital Instant</p>
+        </div>
+      </div>
+
+      <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0" title="Ubah Mode Layar">
+        <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- Step 1: Input Data Target -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-black flex items-center justify-center font-display shadow-sm">1</span>
+        <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Masukkan Data Target</h2>
+      </div>
+
+      <div>
+        <label id="inputLabel" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">User ID / Nomor Tujuan</label>
+        <div class="relative">
+          <input id="targetInput" type="text" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl pl-3.5 pr-24 py-3 text-xs font-bold text-slate-900 dark:text-white focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none" placeholder="Contoh: 123456789 (2041) atau 081234567890"/>
+          <button type="button" onclick="pasteTarget()" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs font-extrabold text-emerald-700 dark:text-emerald-300 transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">content_paste</span> Tempel
+          </button>
+        </div>
+        <p id="inputHint" class="text-[11px] text-slate-400 font-medium mt-1.5 flex items-center gap-1">
+          <span class="material-symbols-outlined text-xs text-emerald-500">info</span> Pastikan User ID/Nomor HP yang dimasukkan sudah benar.
+        </p>
+
+        <!-- Special Inquiry PLN Container (KHUSUS Kategori Token PLN) -->
+        <div id="plnInquiryWrapper" class="hidden mt-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 font-display">Verifikasi Pemilik Rekening Listrik</span>
+            <button id="btnCekPLN" type="button" onclick="cekIDPLN()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-extrabold font-display shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
+              <span id="btnCekPLNIcon" class="material-symbols-outlined text-sm">search</span>
+              <span id="btnCekPLNText">Cek ID PLN</span>
+            </button>
+          </div>
+
+          <!-- UI State Box Informasi Inquiry PLN -->
+          <div id="plnResultBox" class="hidden p-3.5 rounded-2xl border text-xs font-medium transition-all flex items-start gap-2.5 shadow-xs">
+            <span id="plnResultIcon" class="material-symbols-outlined text-lg shrink-0 mt-0.5">info</span>
+            <div id="plnResultText" class="min-w-0 leading-relaxed font-display"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Pilih Nominal Produk -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-black flex items-center justify-center font-display shadow-sm">2</span>
+        <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Pilih Nominal Varian</h2>
+      </div>
+
+      <div id="nominalContainer" class="space-y-4">
+        <!-- Skeleton Loading -->
+        <div class="space-y-3">
+          <div class="h-5 w-1/3 rounded-xl skeleton-shimmer"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="h-20 rounded-2xl skeleton-shimmer"></div>
+            <div class="h-20 rounded-2xl skeleton-shimmer"></div>
+            <div class="h-20 rounded-2xl skeleton-shimmer"></div>
+            <div class="h-20 rounded-2xl skeleton-shimmer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Metode Pembayaran (Closed-Loop Wallet) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-black flex items-center justify-center font-display shadow-sm">3</span>
+        <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Metode Pembayaran (Closed-Loop Wallet)</h2>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- Single Payment Option: Saldo LapakPay -->
+        <label class="pay-option flex items-center justify-between p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 cursor-pointer transition-all shadow-sm">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="payment_method" value="LAPAKPAY" checked onchange="selectPayment('LAPAKPAY')" class="text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+            <div>
+              <p id="lapakpayBalanceLabel" class="text-xs font-extrabold font-display text-slate-900 dark:text-white">Saldo LapakPay (Rp0)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Autodebet langsung dari saldo akun LapakPay Anda</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-2xl">account_balance_wallet</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Ringkasan Transaksi -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-4.5 shadow-lg space-y-2.5 border border-slate-700/60">
+      <h3 class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider font-display">Ringkasan Pembelian</h3>
+      <div class="flex justify-between text-xs font-medium">
+        <span class="text-slate-400">Produk</span>
+        <span id="sumProduct" class="font-bold text-white">Weekly Diamond Pass MLBB</span>
+      </div>
+      <div class="flex justify-between text-xs font-medium">
+        <span class="text-slate-400">Harga Produk</span>
+        <span id="sumPrice" class="font-bold text-white">Rp27.500</span>
+      </div>
+      <div class="flex justify-between text-xs font-medium">
+        <span class="text-slate-400">Biaya Layanan</span>
+        <span class="font-bold text-emerald-400">Rp0 (Gratis)</span>
+      </div>
+      <div class="pt-2 border-t border-slate-700/80 flex justify-between items-center">
+        <span class="text-xs font-bold text-slate-300 font-display">Total Pembayaran</span>
+        <span id="sumTotal" class="text-lg font-black font-display text-emerald-400">Rp27.500</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Checkout Bar -->
+  <div class="fixed bottom-0 left-0 w-full z-50 glass-nav border-t border-slate-200/80 dark:border-slate-800/80 py-3.5 px-4 pb-safe shadow-2xl">
+    <div class="max-w-2xl mx-auto flex justify-between items-center gap-4">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Bayar</p>
+        <p id="barTotal" class="text-lg font-black font-display text-emerald-600 dark:text-emerald-400">Rp27.500</p>
+      </div>
+      <button type="button" onclick="submitOrder()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-sm py-3 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 font-display">
+        <span>Bayar via LapakPay</span>
+        <span class="material-symbols-outlined text-lg">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Insufficient Balance Modal -->
+  <div id="insufficientBalanceModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 bg-rose-500/20 text-rose-500 rounded-2xl flex items-center justify-center mx-auto">
+        <span class="material-symbols-outlined text-3xl">account_balance_wallet</span>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold font-display text-slate-900 dark:text-white">Saldo LapakPay Tidak Cukup</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Saldo LapakPay Anda tidak mencukupi untuk melakukan transaksi ini. Silakan melakukan isi saldo terlebih dahulu.</p>
+      </div>
+
+      <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Saldo Anda Saat Ini:</span>
+          <span id="modalCurrentBal" class="font-black text-rose-500 font-display">Rp0</span>
+        </div>
+        <div class="flex justify-between items-center border-t border-slate-200/60 dark:border-slate-700/60 pt-2">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Total Harga Produk:</span>
+          <span id="modalRequiredPrice" class="font-black text-slate-900 dark:text-white font-display">Rp0</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeInsufficientModal()" class="w-1/2 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl font-display transition-colors">
+          Batal
+        </button>
+        <a href="profile.html" class="w-1/2 py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-xl font-display text-center shadow-sm transition-all flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-base">add_card</span> Top-Up Saldo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script>
+    let selectedProduct = 'Weekly Diamond Pass MLBB';
+    let selectedPrice = 27500;
+    let selectedSku = 'mlbb_weekly_pass';
+    let selectedPaymentMethod = 'LAPAKPAY';
+
+    /**
+     * Smart Variant Visual & Icon Determinator (Diamond vs Membership vs Pulsa etc.)
+     */
+    function getVariantVisual(v, categoryParam) {
+      const name = String(v.name || '').toLowerCase();
+      const tipe = String(v.tipe || '').toLowerCase();
+      const cat = String(categoryParam || v.category || v.kategori || v.categoryName || '').toLowerCase();
+      const combined = `${name} ${tipe} ${cat}`;
+
+      // 1. Kategori PLN atau Token -> Icon Petir (Lightning Bolt)
+      if (cat.includes('pln') || cat.includes('token') || combined.includes('pln') || combined.includes('listrik') || combined.includes('token listrik')) {
+        return {
+          icon: '⚡',
+          tagText: 'PLN / TOKEN',
+          bgGradient: 'from-amber-500/20 via-yellow-500/15 to-amber-600/20 text-amber-500 dark:text-amber-400 border-amber-500/30'
+        };
+      }
+
+      // 2. Kategori Pulsa, Data, atau Voucher -> Icon Smartphone (📱) / Sinyal (📶)
+      if (cat.includes('pulsa') || cat.includes('data') || cat.includes('voucher') || combined.includes('pulsa') || combined.includes('kuota') || combined.includes('voucher')) {
+        const iconChar = (cat.includes('data') || combined.includes('kuota') || combined.includes('internet')) ? '📶' : '📱';
+        return {
+          icon: iconChar,
+          tagText: cat.includes('data') ? 'KUOTA DATA' : 'PULSA',
+          bgGradient: 'from-emerald-500/20 via-teal-500/15 to-emerald-600/20 text-emerald-500 dark:text-emerald-400 border-emerald-500/30'
+        };
+      }
+
+      // 3. Kategori Games / Game -> Icon Diamond (💎) atau Pass (👑)
+      if (cat.includes('game') || cat.includes('games') || combined.includes('diamond') || combined.includes('dm')) {
+        if (combined.includes('member') || combined.includes('pass') || combined.includes('starlight') || combined.includes('vip') || combined.includes('weekly')) {
+          return {
+            icon: '👑',
+            tagText: 'PASS / VIP',
+            bgGradient: 'from-amber-500/20 via-orange-500/15 to-amber-600/20 text-amber-500 dark:text-amber-400 border-amber-500/30'
+          };
+        }
+        return {
+          icon: '💎',
+          tagText: 'DIAMOND',
+          bgGradient: 'from-cyan-500/20 via-sky-500/15 to-blue-600/20 text-cyan-500 dark:text-cyan-400 border-cyan-500/30'
+        };
+      }
+
+      // 4. E-Wallet
+      if (cat.includes('wallet') || combined.includes('dana') || combined.includes('gopay') || combined.includes('ovo') || combined.includes('shopee') || combined.includes('linkaja')) {
+        return {
+          icon: '💳',
+          tagText: 'E-WALLET',
+          bgGradient: 'from-teal-500/20 via-emerald-500/15 to-teal-600/20 text-teal-500 dark:text-teal-400 border-teal-500/30'
+        };
+      }
+
+      // Default Fallback
+      return {
+        icon: '💎',
+        tagText: 'TOPUP',
+        bgGradient: 'from-emerald-500/20 via-teal-500/15 to-emerald-600/20 text-emerald-500 dark:text-emerald-400 border-emerald-500/30'
+      };
+    }
+
+    /**
+     * Render Brand Logo in Header
+     */
+    function updateHeaderBrandLogo(prod) {
+      const logoWrapper = document.getElementById('headerBrandLogoWrapper');
+      const logoImg = document.getElementById('headerBrandLogo');
+      if (!logoWrapper || !logoImg) return;
+
+      const imgUrl = prod && (prod.imageUrl || prod.logo) ? String(prod.imageUrl || prod.logo).trim() : '';
+      if (imgUrl) {
+        logoImg.src = imgUrl;
+        logoImg.alt = (prod && (prod.name || prod.brand)) ? (prod.name || prod.brand) : 'Brand Logo';
+        logoWrapper.classList.remove('hidden');
+      } else {
+        logoWrapper.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const category = urlParams.get('category');
+      const brand = urlParams.get('brand');
+      const price = urlParams.get('price');
+
+      updateTargetInputUI(category, brand);
+
+      if (typeof ProductManager !== 'undefined') {
+        await ProductManager.fetchFromGas();
+
+        if (brand) {
+          const targetProduct = ProductManager.getProductByBrandOrId(brand);
+          if (targetProduct) {
+            document.getElementById('headerMainTitle').textContent = targetProduct.name;
+            document.getElementById('subTitle').textContent = `${targetProduct.category} Top-Up Instant`;
+            updateHeaderBrandLogo(targetProduct);
+            updateTargetInputUI(targetProduct.category, targetProduct.brand);
+            renderNominalsFromProduct(targetProduct);
+          } else {
+            document.getElementById('headerMainTitle').textContent = `${brand} Top-Up`;
+            document.getElementById('subTitle').textContent = `Top-Up Digital Instant`;
+            const catProducts = ProductManager.getActiveProducts(category || 'all');
+            const matched = catProducts.find(p => p.brand.toLowerCase() === brand.toLowerCase()) || catProducts[0];
+            if (matched) updateHeaderBrandLogo(matched);
+            renderNominalsForCategory(brand, catProducts);
+          }
+        } else if (category) {
+          const catProducts = ProductManager.getActiveProducts(category);
+          document.getElementById('headerMainTitle').textContent = `${category} Top-Up`;
+          document.getElementById('subTitle').textContent = `${catProducts.length} Operator / Brand Tersedia`;
+          if (catProducts.length > 0) updateHeaderBrandLogo(catProducts[0]);
+
+          if (catProducts.length === 1) {
+            document.getElementById('headerMainTitle').textContent = catProducts[0].name;
+            updateTargetInputUI(catProducts[0].category, catProducts[0].brand);
+            renderNominalsFromProduct(catProducts[0]);
+          } else {
+            updateTargetInputUI(category, null);
+            renderNominalsForCategory(category, catProducts);
+          }
+        } else {
+          const defaultProd = ProductManager.getProductByBrandOrId('MLBB') || ProductManager.getAllProducts()[0];
+          if (defaultProd) {
+            document.getElementById('headerMainTitle').textContent = defaultProd.name;
+            document.getElementById('subTitle').textContent = `${defaultProd.category} Top-Up Instant`;
+            updateHeaderBrandLogo(defaultProd);
+            updateTargetInputUI(defaultProd.category, defaultProd.brand);
+            renderNominalsFromProduct(defaultProd);
+          }
+        }
+      } else if (brand || category) {
+        document.getElementById('headerMainTitle').textContent = `${brand || category} Top-Up`;
+        document.getElementById('subTitle').textContent = `Top-Up Digital Instant`;
+      }
+
+      if (price) {
+        selectedPrice = parseInt(price);
+        updateSummary();
+      }
+    });
+
+    function updateTargetInputUI(category, brand) {
+      const labelEl = document.getElementById('inputLabel');
+      const inputEl = document.getElementById('targetInput');
+      const hintEl = document.getElementById('inputHint');
+      const plnWrapper = document.getElementById('plnInquiryWrapper');
+
+      if (!labelEl || !inputEl || !hintEl) return;
+
+      const catStr = (category || '').toLowerCase();
+      const brandStr = (brand || '').toLowerCase();
+      const isPLN = catStr.includes('pln') || brandStr.includes('pln') || brandStr.includes('listrik') || catStr.includes('token');
+
+      if (plnWrapper) {
+        if (isPLN) {
+          plnWrapper.classList.remove('hidden');
+        } else {
+          plnWrapper.classList.add('hidden');
+          const resultBox = document.getElementById('plnResultBox');
+          if (resultBox) resultBox.classList.add('hidden');
+        }
+      }
+
+      if (brandStr.includes('mobile legend') || brandStr.includes('mlbb') || brandStr.includes('mobilelegend')) {
+        labelEl.textContent = 'User ID & Zone ID Mobile Legends';
+        inputEl.placeholder = 'Contoh: 12345678 (2041)';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan User ID (8-10 digit) dan Zone ID (4-5 digit) dalam tanda kurung.';
+      } else if (brandStr.includes('free fire') || brandStr.includes('ff')) {
+        labelEl.textContent = 'Player ID Free Fire';
+        inputEl.placeholder = 'Contoh: 1234567890';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan Player ID akun Free Fire Anda (8-10 digit angka).';
+      } else if (brandStr.includes('pubg')) {
+        labelEl.textContent = 'Player ID PUBG Mobile';
+        inputEl.placeholder = 'Contoh: 5123456789';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan Player ID akun PUBG Mobile Anda.';
+      } else if (brandStr.includes('genshin') || brandStr.includes('honkai')) {
+        labelEl.textContent = 'User ID & Server Game';
+        inputEl.placeholder = 'Contoh: 801234567 (Asia)';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan UID dan Server game Anda.';
+      } else if (catStr.includes('pln') || brandStr.includes('pln') || brandStr.includes('listrik')) {
+        labelEl.textContent = 'Nomor Meter / ID Pelanggan PLN';
+        inputEl.placeholder = 'Contoh: 53123456789 atau 14123456789';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan 11-12 digit Nomor Meter atau ID Pelanggan Listrik PLN.';
+      } else if (catStr.includes('pulsa') || catStr.includes('data') || catStr.includes('masa aktif') || catStr.includes('perdana')) {
+        labelEl.textContent = 'Nomor Handphone (HP) Tujuan';
+        inputEl.placeholder = 'Contoh: 081234567890 atau 085712345678';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan nomor HP tujuan yang valid dengan awalan 08xx.';
+      } else if (catStr.includes('wallet') || catStr.includes('money') || brandStr.includes('dana') || brandStr.includes('gopay') || brandStr.includes('ovo') || brandStr.includes('shopee')) {
+        labelEl.textContent = 'Nomor HP Terdaftar E-Wallet';
+        inputEl.placeholder = 'Contoh: 081234567890';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Masukkan nomor HP yang terdaftar pada akun E-Wallet tujuan.';
+      } else {
+        labelEl.textContent = 'User ID / Nomor Tujuan';
+        inputEl.placeholder = 'Contoh: 123456789 (2041) atau 081234567890';
+        hintEl.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-500">info</span> Pastikan User ID/Nomor HP yang dimasukkan sudah benar.';
+      }
+    }
+
+    /**
+     * Inquiry PLN Customer ID Event Listener & Execution
+     * Calls google.script.run.withSuccessHandler(...).inquiryPLNDigiflazz(nomor)
+     */
+    async function cekIDPLN() {
+      const inputEl = document.getElementById('targetInput');
+      const nomor = inputEl ? inputEl.value.trim() : '';
+
+      if (!nomor) {
+        showToast('Masukkan Nomor Meter / ID Pelanggan PLN terlebih dahulu!', 'error');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnCekPLN');
+      const btnText = document.getElementById('btnCekPLNText');
+      const btnIcon = document.getElementById('btnCekPLNIcon');
+      const resultBox = document.getElementById('plnResultBox');
+      const resultText = document.getElementById('plnResultText');
+      const resultIcon = document.getElementById('plnResultIcon');
+
+      // Set Loading State
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+      }
+      if (btnText) btnText.textContent = 'Mengecek...';
+      if (btnIcon) {
+        btnIcon.textContent = 'sync';
+        btnIcon.classList.add('animate-spin');
+      }
+
+      if (resultBox) resultBox.classList.add('hidden');
+
+      const handleResponse = (res) => {
+        // Reset Loading State
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+        if (btnText) btnText.textContent = 'Cek ID PLN';
+        if (btnIcon) {
+          btnIcon.textContent = 'search';
+          btnIcon.classList.remove('animate-spin');
+        }
+
+        if (!resultBox || !resultText || !resultIcon) return;
+
+        const isSuccess = res && (res.status === 'sukses' || res.status === 'SUKSES' || (res.name && res.name.length > 0));
+
+        resultBox.classList.remove(
+          'hidden', 
+          'bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-300', 'dark:border-emerald-800', 'text-emerald-800', 'dark:text-emerald-200',
+          'bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-300', 'dark:border-rose-800', 'text-rose-800', 'dark:text-rose-200'
+        );
+
+        if (isSuccess && res.name) {
+          const nama = res.name;
+          const daya = res.segment_power || 'Tidak diketahui';
+          resultBox.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-300', 'dark:border-emerald-800', 'text-emerald-800', 'dark:text-emerald-200');
+          resultIcon.textContent = 'check_circle';
+          resultIcon.className = 'material-symbols-outlined text-lg shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400';
+          resultText.innerHTML = `<strong>Atas Nama:</strong> ${nama} &nbsp;|&nbsp; <strong>Daya:</strong> ${daya}`;
+        } else {
+          const msg = (res && res.message) ? res.message : 'ID Pelanggan tidak ditemukan. Periksa kembali nomor yang Anda masukkan.';
+          resultBox.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-300', 'dark:border-rose-800', 'text-rose-800', 'dark:text-rose-200');
+          resultIcon.textContent = 'error';
+          resultIcon.className = 'material-symbols-outlined text-lg shrink-0 mt-0.5 text-rose-600 dark:text-rose-400';
+          resultText.innerHTML = `<strong>Gagal:</strong> ${msg}`;
+        }
+      };
+
+      const handleError = (err) => {
+        handleResponse({
+          status: 'gagal',
+          message: typeof err === 'string' ? err : (err && err.message ? err.message : 'Terjadi kesalahan saat menghubungi server Digiflazz.')
+        });
+      };
+
+      // Primary Apps Script handler: google.script.run.withSuccessHandler(...).inquiryPLNDigiflazz(nomor)
+      if (typeof google !== 'undefined' && google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleResponse)
+          .withFailureHandler(handleError)
+          .inquiryPLNDigiflazz(nomor);
+      } else if (window.LapakkitaAPI && typeof window.LapakkitaAPI.inquiryPLN === 'function') {
+        try {
+          const res = await window.LapakkitaAPI.inquiryPLN(nomor);
+          handleResponse(res);
+        } catch (err) {
+          handleError(err);
+        }
+      } else {
+        // Fallback simulation for local dev
+        setTimeout(() => {
+          if (nomor.length >= 10) {
+            handleResponse({
+              status: 'sukses',
+              name: 'SUGIARTO (SIMULASI)',
+              segment_power: 'R1M / 900 VA',
+              message: 'Inquiry PLN Sukses'
+            });
+          } else {
+            handleResponse({
+              status: 'gagal',
+              message: 'ID Pelanggan PLN / Meter tidak ditemukan.'
+            });
+          }
+        }, 600);
+      }
+    }
+
+    function renderNominalsFromProduct(prod) {
+      const container = document.getElementById('nominalContainer');
+      if (!container || !prod || !prod.variants || prod.variants.length === 0) {
+        if (container) container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada varian produk tersedia.</p>`;
+        return;
+      }
+
+      const typeGroups = {};
+      prod.variants.forEach(v => {
+        const tipe = v.tipe || 'Umum';
+        if (!typeGroups[tipe]) typeGroups[tipe] = [];
+        typeGroups[tipe].push(v);
+      });
+
+      const firstVariant = prod.variants[0];
+      selectedProduct = firstVariant.name;
+      selectedPrice = firstVariant.priceJual;
+      selectedSku = firstVariant.sku || prod.skuCode;
+
+      let html = '';
+      let isFirstVariantGlobal = true;
+
+      const typeKeys = Object.keys(typeGroups);
+      typeKeys.forEach((tipe) => {
+        let iconName = 'category';
+        const tLower = tipe.toLowerCase();
+        if (tLower.includes('member') || tLower.includes('pass') || tLower.includes('vip')) iconName = 'workspace_premium';
+        else if (tLower.includes('flash') || tLower.includes('promo') || tLower.includes('hemat')) iconName = 'bolt';
+        else if (tLower.includes('happy') || tLower.includes('data') || tLower.includes('kuota')) iconName = 'wifi_tethering';
+        else if (tLower.includes('diamond') || tLower.includes('game') || tLower.includes('uc')) iconName = 'diamond';
+
+        html += `
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-900 dark:text-white uppercase tracking-wider bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 w-fit shadow-2xs">
+              <span class="material-symbols-outlined text-base text-emerald-500">${iconName}</span>
+              <span>Kategori: ${tipe}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:gap-3.5">
+              ${typeGroups[tipe].map(v => {
+                const isSelected = isFirstVariantGlobal;
+                if (isFirstVariantGlobal) isFirstVariantGlobal = false;
+                const safeName = v.name.replace(/'/g, "\\'");
+                const visual = getVariantVisual(v, prod.category || prod.kategori || prod.brand);
+                const formattedPrice = typeof formatRupiah === 'function' ? formatRupiah(v.priceJual) : 'Rp' + v.priceJual.toLocaleString('id-ID');
+
+                return `
+                  <button type="button" 
+                          data-sku="${v.sku}" 
+                          data-name="${safeName}" 
+                          data-price="${v.priceJual}"
+                          onclick="selectNominal(this, '${safeName}', ${v.priceJual}, '${v.sku}')" 
+                          class="nominal-card group text-left bg-white dark:bg-slate-900 border-2 ${isSelected ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 shadow-lg ring-2 ring-emerald-500/30 -translate-y-0.5' : 'border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 shadow-sm'} rounded-2xl p-4 sm:p-4.5 relative hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3.5 overflow-hidden cursor-pointer">
+                    ${v.isBest ? '<span class="badge font-black text-[9px] tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-2.5 py-0.5 rounded-full absolute top-2.5 right-2.5 shadow-sm uppercase font-display">BEST VALUE</span>' : ''}
+                    
+                    <div class="flex items-start gap-3 sm:gap-3.5 pr-2">
+                      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br ${visual.bgGradient} flex items-center justify-center shrink-0 text-lg shadow-xs border">
+                        <span>${visual.icon}</span>
+                      </div>
+                      <div class="min-w-0 pt-0.5">
+                        <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 leading-snug font-display line-clamp-2">${v.name}</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-end justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80 mt-auto">
+                      <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga</p>
+                        <p class="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 font-display leading-tight">${formattedPrice}</p>
+                      </div>
+                      <span class="nominal-check material-symbols-outlined text-lg ${isSelected ? 'text-emerald-500 opacity-100 scale-100' : 'text-slate-300 dark:text-slate-600 opacity-0 scale-75 group-hover:opacity-60 group-hover:scale-90'} transition-all duration-200">check_circle</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateSummary();
+    }
+
+    function renderNominalsForCategory(categoryName, products) {
+      const container = document.getElementById('nominalContainer');
+      if (!container) return;
+      
+      container.innerHTML = '';
+
+      if (!products || products.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada varian produk tersedia untuk ${categoryName}.</p>`;
+        return;
+      }
+
+      let allVariants = [];
+      products.forEach(p => {
+        if (p.variants && p.variants.length > 0) {
+          p.variants.forEach(v => {
+            allVariants.push({
+              ...v,
+              brandName: String(p.brand || p.name || 'LAINNYA').toUpperCase().trim(),
+              categoryName: p.category
+            });
+          });
+        }
+      });
+
+      if (allVariants.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada varian nominal tersedia.</p>`;
+        return;
+      }
+
+      const firstVariant = allVariants[0];
+      selectedProduct = firstVariant.name;
+      selectedPrice = firstVariant.priceJual;
+      selectedSku = firstVariant.sku;
+
+      const brandGroups = {};
+      allVariants.forEach(v => {
+        const b = v.brandName || 'LAINNYA';
+        if (!brandGroups[b]) brandGroups[b] = [];
+        brandGroups[b].push(v);
+      });
+
+      let html = '';
+      let isFirstGlobal = true;
+
+      Object.keys(brandGroups).forEach(bName => {
+        const bVariants = brandGroups[bName];
+        const typeGroups = {};
+        bVariants.forEach(v => {
+          const t = v.tipe || 'Umum';
+          if (!typeGroups[t]) typeGroups[t] = [];
+          typeGroups[t].push(v);
+        });
+
+        html += `
+          <div class="space-y-3 bg-slate-50 dark:bg-slate-800/40 p-4 sm:p-4.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 mb-3.5">
+            <div class="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+              <span class="material-symbols-outlined text-lg text-emerald-500">cell_tower</span>
+              <h3 class="text-xs sm:text-sm font-extrabold font-display text-slate-900 dark:text-white uppercase tracking-wide">${bName}</h3>
+              <span class="text-[10px] font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 ml-auto">${bVariants.length} Varian</span>
+            </div>
+
+            ${Object.keys(typeGroups).map(tName => `
+              <div class="space-y-2 pt-1">
+                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Tipe: ${tName}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-3.5">
+                  ${typeGroups[tName].map(v => {
+                    const isSelected = isFirstGlobal;
+                    if (isFirstGlobal) isFirstGlobal = false;
+                    const safeName = (v.name || '').replace(/'/g, "\\'");
+                    const visual = getVariantVisual(v, v.categoryName || categoryName || v.category || bName);
+                    const formattedPrice = typeof formatRupiah === 'function' ? formatRupiah(v.priceJual) : 'Rp' + v.priceJual.toLocaleString('id-ID');
+
+                    return `
+                      <button type="button" 
+                              data-sku="${v.sku}" 
+                              data-name="${safeName}" 
+                              data-price="${v.priceJual}"
+                              onclick="selectNominal(this, '${safeName}', ${v.priceJual}, '${v.sku}')" 
+                              class="nominal-card group text-left bg-white dark:bg-slate-900 border-2 ${isSelected ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 shadow-lg ring-2 ring-emerald-500/30 -translate-y-0.5' : 'border-slate-200/80 dark:border-slate-800 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 shadow-sm'} rounded-2xl p-4 sm:p-4.5 relative hover:-translate-y-1 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3.5 overflow-hidden cursor-pointer">
+                        ${v.isBest ? '<span class="badge font-black text-[9px] tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-2.5 py-0.5 rounded-full absolute top-2.5 right-2.5 shadow-sm uppercase font-display">BEST VALUE</span>' : ''}
+                        
+                        <div class="flex items-start gap-3 sm:gap-3.5 pr-2">
+                          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br ${visual.bgGradient} flex items-center justify-center shrink-0 text-lg shadow-xs border">
+                            <span>${visual.icon}</span>
+                          </div>
+                          <div class="min-w-0 pt-0.5">
+                            <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 leading-snug font-display line-clamp-2">${v.name}</p>
+                          </div>
+                        </div>
+
+                        <div class="flex items-end justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80 mt-auto">
+                          <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga</p>
+                            <p class="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 font-display leading-tight">${formattedPrice}</p>
+                          </div>
+                          <span class="nominal-check material-symbols-outlined text-lg ${isSelected ? 'text-emerald-500 opacity-100 scale-100' : 'text-slate-300 dark:text-slate-600 opacity-0 scale-75 group-hover:opacity-60 group-hover:scale-90'} transition-all duration-200">check_circle</span>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateSummary();
+
+      // Update Saldo LapakPay Label
+      const labelEl = document.getElementById('lapakpayBalanceLabel');
+      if (labelEl && typeof LapakkitaAuth !== 'undefined') {
+        labelEl.textContent = `Saldo LapakPay (${formatRupiah(LapakkitaAuth.getBalance())})`;
+      }
+    }
+
+    function pasteTarget() {
+      navigator.clipboard.readText().then(text => {
+        if (text) {
+          document.getElementById('targetInput').value = text;
+          showToast('ID/Nomor berhasil ditempel!', 'success');
+        }
+      });
+    }
+
+    function selectNominal(el, productName, price, sku) {
+      const name = productName || el.getAttribute('data-name') || el.dataset.name;
+      const itemPrice = price || parseInt(el.getAttribute('data-price') || el.dataset.price) || 0;
+      const itemSku = sku || el.getAttribute('data-sku') || el.dataset.sku;
+
+      document.querySelectorAll('.nominal-card').forEach(card => {
+        card.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'dark:bg-emerald-950/40', 'shadow-lg', 'ring-2', 'ring-emerald-500/30', '-translate-y-0.5');
+        card.classList.add('border-slate-200/80', 'dark:border-slate-800', 'shadow-sm');
+        const chk = card.querySelector('.nominal-check');
+        if (chk) {
+          chk.classList.remove('text-emerald-500', 'opacity-100', 'scale-100');
+          chk.classList.add('text-slate-300', 'dark:text-slate-600', 'opacity-0', 'scale-75');
+        }
+      });
+
+      el.classList.remove('border-slate-200/80', 'dark:border-slate-800', 'shadow-sm');
+      el.classList.add('border-emerald-500', 'bg-emerald-50/50', 'dark:bg-emerald-950/40', 'shadow-lg', 'ring-2', 'ring-emerald-500/30', '-translate-y-0.5');
+      const activeChk = el.querySelector('.nominal-check');
+      if (activeChk) {
+        activeChk.classList.remove('text-slate-300', 'dark:text-slate-600', 'opacity-0', 'scale-75');
+        activeChk.classList.add('text-emerald-500', 'opacity-100', 'scale-100');
+      }
+
+      selectedProduct = name;
+      selectedPrice = itemPrice;
+      selectedSku = itemSku;
+
+      updateSummary();
+    }
+
+    function selectPayment(method) {
+      selectedPaymentMethod = method;
+    }
+
+    function updateSummary() {
+      const formatted = formatRupiah(selectedPrice || 0);
+      const prodEl = document.getElementById('sumProduct');
+      const priceEl = document.getElementById('sumPrice');
+      const totalEl = document.getElementById('sumTotal');
+      const barEl = document.getElementById('barTotal');
+
+      if (prodEl) prodEl.textContent = selectedProduct || 'Belum dipilih';
+      if (priceEl) priceEl.textContent = formatted;
+      if (totalEl) totalEl.textContent = formatted;
+      if (barEl) barEl.textContent = formatted;
+    }
+
+    function showInsufficientBalanceModal(currentBal, requiredPrice) {
+      document.getElementById('modalCurrentBal').textContent = formatRupiah(currentBal);
+      document.getElementById('modalRequiredPrice').textContent = formatRupiah(requiredPrice);
+      document.getElementById('insufficientBalanceModal').classList.remove('hidden');
+      showToast('Saldo LapakPay Anda tidak cukup. Silakan isi saldo terlebih dahulu.', 'error');
+    }
+
+    function closeInsufficientModal() {
+      document.getElementById('insufficientBalanceModal').classList.add('hidden');
+    }
+
+    async function submitOrder() {
+      const targetId = document.getElementById('targetInput').value.trim();
+      if (!targetId) {
+        showToast('Harap masukkan User ID atau Nomor HP terlebih dahulu!', 'error');
+        document.getElementById('targetInput').focus();
+        return;
+      }
+
+      if (!selectedProduct || !selectedSku) {
+        showToast('Harap pilih nominal varian produk terlebih dahulu!', 'error');
+        return;
+      }
+
+      const user = (typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn()) ? LapakkitaAuth.getUser() : null;
+      if (!user) {
+        showToast('Silakan masuk dengan akun Google Anda untuk melakukan pembelian.', 'error');
+        setTimeout(() => { window.location.href = 'profile.html'; }, 1000);
+        return;
+      }
+
+      // Check Closed-Loop Wallet Saldo LapakPay
+      const currentBal = (typeof LapakkitaAuth !== 'undefined') 
+        ? LapakkitaAuth.getBalance() 
+        : parseInt(localStorage.getItem('lapakkita_balance') || '0', 10);
+
+      if (currentBal < selectedPrice) {
+        showInsufficientBalanceModal(currentBal, selectedPrice);
+        return;
+      }
+
+      const ref_id = 'LK-' + Math.floor(10000000 + Math.random() * 90000000);
+      const sku_code = selectedSku;
+
+      showToast('Memproses transaksi autodebet Saldo LapakPay...', 'info');
+
+      const api = window.LapakkitaAPI || window['LapakkitaAPI'];
+      if (!api) {
+        showToast('LapakkitaAPI belum siap, harap refresh halaman.', 'error');
+        return;
+      }
+
+      try {
+        const result = await api.createOrder({
+          customer_no: targetId,
+          sku_code: sku_code,
+          harga_jual: selectedPrice,
+          ref_id: ref_id,
+          productName: selectedProduct,
+          targetId: targetId,
+          price: selectedPrice,
+          paymentMethod: 'LAPAKPAY',
+          payment_method: 'LAPAKPAY',
+          email: user.email
+        });
+
+        if (result.success) {
+          showToast('Transaksi Saldo LapakPay Berhasil!', 'success');
+          setTimeout(() => {
+            window.location.href = 'success.html';
+          }, 600);
+        } else {
+          showToast('Gagal memproses pesanan.', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal memproses transaksi dengan Saldo LapakPay.', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

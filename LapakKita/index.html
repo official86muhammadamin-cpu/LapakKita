@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Marketplace Digital & Top-Up Terpercaya</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="assets/js/auth.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="relative group">
+          <img src="assets/images/logo.jpg" alt="LapakKita Logo" class="w-10 h-10 rounded-xl shadow-md object-contain border border-emerald-500/20">
+          <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900"></div>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white leading-none">LapakKita</h1>
+          <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Digital & Game Store 24/7</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Dark Mode Toggle Button -->
+        <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all shadow-sm" title="Ubah Mode Layar">
+          <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="max-w-2xl mx-auto px-4">
+      <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+        <input id="searchInput" oninput="handleSearch(this.value)" class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-2xl pl-10 pr-4 py-3 text-slate-900 dark:text-white placeholder-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none shadow-sm" placeholder="Cari Mobile Legends, Free Fire, Pulsa, PLN..." type="text"/>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-6">
+
+    <!-- Hero Wallet / Auth Card Container -->
+    <div id="heroAuthContainer"></div>
+
+    <!-- Categories Grid -->
+    <section>
+      <div class="flex justify-between items-center mb-3.5">
+        <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white">Kategori Produk</h2>
+        <a href="catalog.html" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5">
+          Lihat Semua <span class="material-symbols-outlined text-sm">chevron_right</span>
+        </a>
+      </div>
+      
+      <div class="grid grid-cols-4 gap-3">
+        <a href="checkout.html?category=Game" class="neon-glow-hover flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-2xl filled">sports_esports</span>
+          </div>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 text-center">Game</span>
+        </a>
+
+        <a href="checkout.html?category=Pulsa" class="neon-glow-hover flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-2xl filled">phone_android</span>
+          </div>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 text-center">Pulsa</span>
+        </a>
+
+        <a href="checkout.html?category=Paket%20Data" class="neon-glow-hover flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-2xl filled">wifi_tethering</span>
+          </div>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 text-center">Paket Data</span>
+        </a>
+
+        <a href="checkout.html?category=PLN" class="neon-glow-hover flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-2xl filled">electric_bolt</span>
+          </div>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 text-center">Token PLN</span>
+        </a>
+      </div>
+    </section>
+
+
+    <!-- Category Product Sections Container -->
+    <div id="productSectionsContainer" class="space-y-6">
+      
+      <!-- Seksi 1: 🎮 Top-Up Game Populer -->
+      <section id="sectionGame">
+        <div class="flex justify-between items-center mb-3.5">
+          <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>🎮</span> Top-Up Game Populer
+          </h2>
+          <a href="catalog.html?category=Game" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5">
+            Lihat Semua <span class="material-symbols-outlined text-sm">chevron_right</span>
+          </a>
+        </div>
+        <div id="gameGrid" class="grid grid-cols-2 gap-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seksi 2: 📱 Pulsa & Paket Data -->
+      <section id="sectionPulsaData">
+        <div class="flex justify-between items-center mb-3.5">
+          <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>📱</span> Pulsa & Paket Data
+          </h2>
+          <a href="catalog.html?category=Pulsa" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5">
+            Lihat Semua <span class="material-symbols-outlined text-sm">chevron_right</span>
+          </a>
+        </div>
+        <div id="pulsaDataGrid" class="grid grid-cols-2 gap-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seksi 3: ⚡ Tagihan & Token -->
+      <section id="sectionPlnTagihan">
+        <div class="flex justify-between items-center mb-3.5">
+          <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>⚡</span> Tagihan & Token
+          </h2>
+          <a href="catalog.html?category=PLN" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5">
+            Lihat Semua <span class="material-symbols-outlined text-sm">chevron_right</span>
+          </a>
+        </div>
+        <div id="plnTagihanGrid" class="grid grid-cols-2 gap-3.5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+            <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+            <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Search Results Container -->
+    <section id="sectionSearchResults" class="hidden">
+      <div class="flex justify-between items-center mb-3.5">
+        <h2 class="text-base font-extrabold font-display text-slate-900 dark:text-white">Hasil Pencarian</h2>
+      </div>
+      <div id="searchResultsGrid" class="grid grid-cols-2 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 glass-nav border-t border-slate-200/80 dark:border-slate-800/80 py-2.5 pb-safe shadow-xl">
+    <div class="max-w-2xl mx-auto flex justify-around items-center px-4">
+      <a href="index.html" class="flex flex-col items-center justify-center px-4 py-1 text-emerald-600 dark:text-emerald-400 font-extrabold">
+        <span class="material-symbols-outlined text-2xl mb-0.5 filled">home</span>
+        <span class="text-[11px]">Home</span>
+      </a>
+
+      <a href="catalog.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">grid_view</span>
+        <span class="text-[11px] font-semibold">Katalog</span>
+      </a>
+
+      <a href="orders.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">receipt_long</span>
+        <span class="text-[11px] font-semibold">Pesanan</span>
+      </a>
+
+      <a href="profile.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">person</span>
+        <span class="text-[11px] font-semibold">Profil</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/storefront.js"></script>
+  <script>
+    let isBalanceHidden = false;
+
+    function toggleBalanceVisibility() {
+      const balanceEl = document.getElementById('balanceAmount');
+      const eyeIcon = document.getElementById('balanceEyeIcon');
+      if (!balanceEl || !eyeIcon) return;
+
+      isBalanceHidden = !isBalanceHidden;
+      if (isBalanceHidden) {
+        balanceEl.textContent = '••••••••';
+        eyeIcon.textContent = 'visibility_off';
+      } else {
+        const bal = LapakkitaAuth ? LapakkitaAuth.getBalance() : 0;
+        balanceEl.textContent = formatRupiah(bal);
+        eyeIcon.textContent = 'visibility';
+      }
+    }
+
+    function renderAuthState() {
+      const container = document.getElementById('heroAuthContainer');
+      if (!container) return;
+
+      const loggedIn = typeof LapakkitaAuth !== 'undefined' && LapakkitaAuth.isLoggedIn();
+      const user = loggedIn ? LapakkitaAuth.getUser() : null;
+      const balance = loggedIn ? LapakkitaAuth.getBalance() : 0;
+
+      if (!loggedIn) {
+        container.innerHTML = `
+          <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden border border-slate-700/50 space-y-4">
+            <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center gap-3.5 relative z-10">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <span class="material-symbols-outlined text-2.5xl">account_circle</span>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold font-display text-white">Selamat Datang di LapakKita</h2>
+                <p class="text-xs text-slate-300 font-medium">Silakan masuk dengan Google untuk melihat Saldo LapakPay & bertransaksi.</p>
+              </div>
+            </div>
+            
+            <div class="pt-3 border-t border-slate-700/70 flex flex-col items-center justify-center gap-2 relative z-10">
+              <div id="googleBtnContainerIndex" class="flex justify-center min-h-[44px]"></div>
+              <p class="text-[11px] text-slate-400 font-medium text-center">Masuk aman instan menggunakan akun Google Anda.</p>
+            </div>
+          </section>
+        `;
+
+        setTimeout(() => {
+          if (typeof LapakkitaAuth !== 'undefined') {
+            LapakkitaAuth.initGoogleAuth('googleBtnContainerIndex');
+          }
+        }, 150);
+      } else {
+        const avatarHtml = user && user.picture 
+          ? `<img src="${user.picture}" alt="${user.name}" class="w-10 h-10 rounded-xl border border-emerald-400/40 object-cover shadow-sm">`
+          : `<div class="w-10 h-10 rounded-xl bg-emerald-500/30 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold font-display">${(user ? user.name : 'U').charAt(0).toUpperCase()}</div>`;
+
+        const displayBalance = isBalanceHidden ? '••••••••' : formatRupiah(balance);
+
+        container.innerHTML = `
+          <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden border border-slate-700/50 space-y-4">
+            <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-emerald-600/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex justify-between items-center relative z-10 pb-3 border-b border-slate-700/70">
+              <div class="flex items-center gap-3">
+                ${avatarHtml}
+                <div class="overflow-hidden">
+                  <h2 class="text-xs font-bold text-slate-300 font-display">Halo, <span class="text-white font-extrabold text-sm">${user.name}</span></h2>
+                  <p class="text-[11px] text-slate-400 truncate max-w-[180px] font-medium">${user.email}</p>
+                </div>
+              </div>
+              <button onclick="LapakkitaAuth.logout()" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all text-xs flex items-center gap-1 font-semibold" title="Keluar Akun">
+                <span class="material-symbols-outlined text-base">logout</span>
+              </button>
+            </div>
+            
+            <div class="flex justify-between items-start relative z-10">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="material-symbols-outlined text-emerald-400 text-sm">account_balance_wallet</span>
+                  <p class="text-xs font-semibold text-slate-300">Saldo LapakPay</p>
+                  <button onclick="toggleBalanceVisibility()" type="button" class="text-slate-400 hover:text-white transition-colors ml-1" title="Sembunyikan Saldo">
+                    <span id="balanceEyeIcon" class="material-symbols-outlined text-sm">${isBalanceHidden ? 'visibility_off' : 'visibility'}</span>
+                  </button>
+                </div>
+                <h2 id="balanceAmount" data-user-balance class="text-2.5xl font-black font-display text-white tracking-tight">${displayBalance}</h2>
+              </div>
+
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold flex items-center gap-1 shadow-sm backdrop-blur-md">
+                <span class="material-symbols-outlined text-xs filled text-emerald-400">verified</span> Terverifikasi
+              </span>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    window.updateProfileUI = renderAuthState;
+    window.addEventListener('lapakkita:auth-changed', renderAuthState);
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderAuthState();
+      renderHomeProductSections();
+      if (typeof ProductManager !== 'undefined') {
+        await ProductManager.fetchFromGas();
+        renderHomeProductSections();
+      }
+    });
+
+    function createProductCardHtml(p) {
+      const topVariant = (p.variants && p.variants.length > 0) ? p.variants[0] : null;
+      const displayPrice = topVariant ? topVariant.priceJual : (p.minPrice || 10000);
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 flex flex-col justify-between shadow-sm neon-glow-hover transition-all">
+          <div>
+            <div class="relative mb-2">
+              ${ProductManager.renderProductThumbnailHtml(p, p.isPopular)}
+            </div>
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 min-h-[32px] font-display">${p.name}</h3>
+            <p class="text-[10px] text-slate-400 font-medium mb-1.5">${p.category} • ${p.brand}</p>
+          </div>
+          <div>
+            <p class="text-sm font-black font-display text-emerald-600 dark:text-emerald-400 mb-2">${formatRupiah(displayPrice)}</p>
+            <a href="checkout.html?category=${encodeURIComponent(p.category)}&brand=${encodeURIComponent(p.brand)}" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs py-2 rounded-xl transition-all shadow-sm">Beli Sekarang</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeProductSections() {
+      if (typeof ProductManager === 'undefined') return;
+      const allActive = ProductManager.getActiveProducts('all');
+
+      // 1. Seksi Game
+      const gameContainer = document.getElementById('gameGrid');
+      if (gameContainer) {
+        const gameProducts = allActive.filter(p => (p.category || '').toLowerCase() === 'game').slice(0, 4);
+        if (gameProducts.length === 0) {
+          gameContainer.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-4">Belum ada produk game.</p>`;
+        } else {
+          gameContainer.innerHTML = gameProducts.map(createProductCardHtml).join('');
+        }
+      }
+
+      // 2. Seksi Pulsa & Paket Data
+      const pulsaDataContainer = document.getElementById('pulsaDataGrid');
+      if (pulsaDataContainer) {
+        const pulsaDataProducts = allActive.filter(p => {
+          const cat = (p.category || '').toLowerCase();
+          return cat === 'pulsa' || cat === 'paket data';
+        }).slice(0, 4);
+
+        if (pulsaDataProducts.length === 0) {
+          pulsaDataContainer.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-4">Belum ada produk pulsa & data.</p>`;
+        } else {
+          pulsaDataContainer.innerHTML = pulsaDataProducts.map(createProductCardHtml).join('');
+        }
+      }
+
+      // 3. Seksi Tagihan & Token (PLN, E-Wallet, dll)
+      const plnTagihanContainer = document.getElementById('plnTagihanGrid');
+      if (plnTagihanContainer) {
+        const plnTagihanProducts = allActive.filter(p => {
+          const cat = (p.category || '').toLowerCase();
+          return cat === 'pln' || cat === 'e-wallet' || cat.includes('tagihan') || cat.includes('token');
+        }).slice(0, 4);
+
+        if (plnTagihanProducts.length === 0) {
+          plnTagihanContainer.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-4">Belum ada produk tagihan & token.</p>`;
+        } else {
+          plnTagihanContainer.innerHTML = plnTagihanProducts.map(createProductCardHtml).join('');
+        }
+      }
+    }
+
+    function handleSearch(query) {
+      const sectionsContainer = document.getElementById('productSectionsContainer');
+      const searchSection = document.getElementById('sectionSearchResults');
+      const searchGrid = document.getElementById('searchResultsGrid');
+      if (!sectionsContainer || !searchSection || !searchGrid) return;
+
+      const q = query.toLowerCase().trim();
+
+      if (q === '') {
+        searchSection.classList.add('hidden');
+        sectionsContainer.classList.remove('hidden');
+        renderHomeProductSections();
+        return;
+      }
+
+      sectionsContainer.classList.add('hidden');
+      searchSection.classList.remove('hidden');
+
+      const allActive = ProductManager.getActiveProducts('all', q);
+
+      if (allActive.length === 0) {
+        searchGrid.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-8">Tidak ada produk cocok dengan "${query}"</p>`;
+        return;
+      }
+
+      searchGrid.innerHTML = allActive.map(createProductCardHtml).join('');
+    }
+  </script>
+</body>
+</html>

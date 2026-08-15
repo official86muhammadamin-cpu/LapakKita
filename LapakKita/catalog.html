@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Katalog Produk Digital</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight">Katalog Produk</h1>
+          <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Pilih Layanan & Top Up Instant</p>
+        </div>
+      </div>
+
+      <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+        <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="max-w-2xl mx-auto px-4 mt-1">
+      <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+        <input id="catalogSearch" oninput="filterCatalog()" class="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-2xl pl-10 pr-4 py-3 text-slate-900 dark:text-white placeholder-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all outline-none shadow-sm" placeholder="Cari nama game, operator, atau voucher..." type="text"/>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Category Tabs Filter Pills -->
+    <div class="flex overflow-x-auto hide-scrollbar gap-2 pb-1">
+      <button onclick="setCategory('all')" class="cat-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 dark:bg-emerald-500 text-white whitespace-nowrap shadow-sm transition-all">Semua</button>
+      <button onclick="setCategory('Game')" class="cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all">Game</button>
+      <button onclick="setCategory('Pulsa')" class="cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all">Pulsa</button>
+      <button onclick="setCategory('Paket Data')" class="cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all">Paket Data</button>
+      <button onclick="setCategory('PLN')" class="cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all">Token PLN</button>
+      <button onclick="setCategory('E-Wallet')" class="cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all">E-Wallet</button>
+    </div>
+
+    <!-- Catalog Item Grid -->
+    <div id="catalogGrid" class="grid grid-cols-2 gap-3.5">
+      <!-- Skeleton Loaders -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+        <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+        <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+        <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+        <div class="w-full h-24 rounded-xl skeleton-shimmer"></div>
+        <div class="h-4 w-3/4 rounded skeleton-shimmer"></div>
+        <div class="h-6 w-1/2 rounded skeleton-shimmer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 w-full z-50 glass-nav border-t border-slate-200/80 dark:border-slate-800/80 py-2.5 pb-safe shadow-xl">
+    <div class="max-w-2xl mx-auto flex justify-around items-center px-4">
+      <a href="index.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">home</span>
+        <span class="text-[11px] font-semibold">Home</span>
+      </a>
+
+      <a href="catalog.html" class="flex flex-col items-center justify-center px-4 py-1 text-emerald-600 dark:text-emerald-400 font-extrabold">
+        <span class="material-symbols-outlined text-2xl mb-0.5 filled">grid_view</span>
+        <span class="text-[11px]">Katalog</span>
+      </a>
+
+      <a href="orders.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">receipt_long</span>
+        <span class="text-[11px] font-semibold">Pesanan</span>
+      </a>
+
+      <a href="profile.html" class="flex flex-col items-center justify-center px-4 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+        <span class="material-symbols-outlined text-2xl mb-0.5">person</span>
+        <span class="text-[11px] font-semibold">Profil</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script>
+    let currentCategory = 'all';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('category');
+      if (catParam) {
+        setCategory(catParam);
+      } else {
+        renderCatalog();
+      }
+      if (typeof ProductManager !== 'undefined') {
+        await ProductManager.fetchFromGas();
+        renderCatalog();
+      }
+    });
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      const tabs = document.querySelectorAll('.cat-tab');
+      tabs.forEach(tab => {
+        const catAttr = tab.getAttribute('onclick') || '';
+        if (catAttr.toLowerCase().includes(`'${cat.toLowerCase()}'`)) {
+          tab.className = 'cat-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 dark:bg-emerald-500 text-white whitespace-nowrap shadow-sm transition-all';
+        } else {
+          tab.className = 'cat-tab px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap hover:border-emerald-500 transition-all';
+        }
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById('catalogGrid');
+      if (!container || typeof ProductManager === 'undefined') return;
+
+      const q = document.getElementById('catalogSearch') ? document.getElementById('catalogSearch').value.toLowerCase() : '';
+      const products = ProductManager.getActiveProducts(currentCategory, q);
+
+      if (products.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-2 text-center py-10 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+            <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">search_off</span>
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Tidak ada produk ditemukan di katalog.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = products.map(p => {
+        const topVariant = (p.variants && p.variants.length > 0) ? p.variants[0] : null;
+        const displayPrice = topVariant ? topVariant.priceJual : (p.minPrice || 10000);
+        return `
+          <div class="item-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between shadow-sm neon-glow-hover transition-all" data-category="${p.category}" data-title="${p.name}">
+            <div>
+              ${ProductManager.renderProductThumbnailHtml(p, p.isPopular)}
+              <h3 class="text-xs font-bold font-display text-slate-900 dark:text-white line-clamp-1 mt-1">${p.name}</h3>
+              <p class="text-[10px] text-slate-400 font-medium mb-1.5">${p.description || (p.category + ' Top-Up')}</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2">Mulai ${formatRupiah(displayPrice)}</p>
+              <a href="checkout.html?category=${encodeURIComponent(p.category)}&brand=${encodeURIComponent(p.brand)}" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs py-2 rounded-xl transition-all shadow-sm">Pilih Nominal</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterCatalog() {
+      renderCatalog();
+    }
+  </script>
+</body>
+</html>

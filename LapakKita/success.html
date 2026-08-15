@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Transaksi Sukses</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-28 min-h-screen transition-colors duration-300">
+
+  <main class="max-w-md mx-auto px-4 pt-8 space-y-5">
+
+    <!-- Loading State UI -->
+    <div id="loadingState" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-10 text-center space-y-3 shadow-lg my-6">
+      <div class="flex justify-center items-center gap-2 text-emerald-500 font-extrabold text-sm font-display">
+        <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+      </div>
+      <p class="text-xs font-bold text-slate-700 dark:text-slate-300 font-display">Memuat data transaksi...</p>
+      <div class="space-y-2 pt-2 max-w-xs mx-auto">
+        <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+        <div class="h-10 bg-slate-100 dark:bg-slate-800/60 rounded-2xl animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- Main Receipt Container (Initially hidden to prevent FOID) -->
+    <div id="receiptMainContainer" class="hidden space-y-5">
+      <!-- Success / Failure Checkmark Banner -->
+      <div class="text-center space-y-2 relative">
+        <button onclick="toggleTheme()" type="button" class="theme-toggle-btn absolute right-0 top-0 p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+          <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+        </button>
+
+        <div id="statusIconBg" class="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500 text-emerald-500 flex items-center justify-center mx-auto shadow-lg">
+          <span id="statusIcon" class="material-symbols-outlined text-5xl filled text-emerald-500">check_circle</span>
+        </div>
+        <h1 id="statusTitle" class="text-2xl font-black font-display text-slate-900 dark:text-white">-</h1>
+        <p id="statusSubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400">-</p>
+      </div>
+
+      <!-- Digital Receipt Card -->
+      <div id="receiptCard" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-lg space-y-4 relative overflow-hidden transition-all">
+
+        <div class="border-b border-dashed border-slate-200 dark:border-slate-800 pb-4 text-center">
+          <div class="font-black font-display text-xl text-slate-900 dark:text-white">LapakKita Digital</div>
+          <p class="text-[11px] text-slate-400 font-medium">Struk Bukti Pembelian Resmi</p>
+        </div>
+
+        <!-- Serial Number / Token / Refund Box -->
+        <div id="snBox" class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 text-center space-y-1">
+          <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider font-display">Serial Number / Kode Vouchers</p>
+          <p id="snCode" class="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 tracking-wide select-all">-</p>
+          <button onclick="copyToClipboard(document.getElementById('snCode').textContent, 'Kode Serial Number')" class="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 inline-flex items-center gap-1 mt-1 font-display">
+            <span class="material-symbols-outlined text-sm">content_copy</span> Salin Kode SN
+          </button>
+        </div>
+
+        <!-- Breakdown Details -->
+        <div class="space-y-2.5 text-xs font-medium">
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">No. Transaksi</span>
+            <span id="receiptTrxId" class="font-bold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Status</span>
+            <span id="receiptStatus" class="font-bold text-emerald-600 dark:text-emerald-400">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Waktu Pembelian</span>
+            <span id="receiptDate" class="font-bold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Produk</span>
+            <span id="receiptProduct" class="font-bold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Target ID / No HP</span>
+            <span id="receiptTarget" class="font-bold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 dark:text-slate-400">Metode Pembayaran</span>
+            <span id="receiptPayment" class="font-bold text-slate-900 dark:text-white">-</span>
+          </div>
+          <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm">
+            <span class="font-bold text-slate-700 dark:text-slate-300 font-display">Total Harga</span>
+            <span id="receiptPrice" class="text-lg font-black font-display text-emerald-600 dark:text-emerald-400">-</span>
+          </div>
+        </div>
+
+        <div class="border-t border-dashed border-slate-200 dark:border-slate-800 pt-3 text-center text-[10px] text-slate-400 font-medium">
+          Terima kasih telah berbelanja di LapakKita! Simpan struk ini sebagai bukti transaksi.
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2.5 pt-2">
+        <button type="button" onclick="window.print()" class="w-full bg-slate-900 dark:bg-slate-800 text-white font-extrabold text-xs py-3.5 rounded-2xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2 font-display">
+          <span class="material-symbols-outlined text-lg">print</span>
+          <span>Cetak / Download Struk PDF</span>
+        </button>
+
+        <button type="button" onclick="shareReceipt()" class="w-full bg-slate-200/80 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 font-extrabold text-xs py-3 rounded-2xl hover:bg-slate-300 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 font-display">
+          <span class="material-symbols-outlined text-lg">share</span>
+          <span>Bagikan Struk Transaksi</span>
+        </button>
+
+        <a href="index.html" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg transition-all font-display">
+          Kembali ke Beranda
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlRefId = urlParams.get('ref_id') || urlParams.get('trx_id');
+
+      const orderRaw = localStorage.getItem('lapakkita_current_order');
+      let order = null;
+      if (orderRaw) {
+        try { order = JSON.parse(orderRaw); } catch(e) {}
+      }
+
+      if (!order || (urlRefId && (order.ref_id !== urlRefId && order.trxId !== urlRefId))) {
+        if (urlRefId) {
+          order = {
+            ref_id: urlRefId,
+            trxId: urlRefId,
+            productName: 'Mutasi / Transaksi LapakPay',
+            targetId: '-',
+            paymentMethod: 'LapakPay Saldo',
+            status: 'SUCCESS',
+            price: 0
+          };
+        }
+      }
+
+      const loadingState = document.getElementById('loadingState');
+      const receiptMainContainer = document.getElementById('receiptMainContainer');
+
+      if (!order) {
+        if (loadingState) {
+          loadingState.innerHTML = `
+            <span class="material-symbols-outlined text-4xl text-amber-500 mb-1">warning</span>
+            <p class="text-sm font-extrabold font-display text-slate-700 dark:text-slate-300">Data Transaksi Tidak Ditemukan</p>
+            <p class="text-xs text-slate-400 mt-1">Silakan kembali ke beranda atau riwayat pesanan Anda.</p>
+            <a href="index.html" class="inline-block mt-4 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold font-display">Kembali ke Beranda</a>
+          `;
+        }
+        return;
+      }
+
+      const refId = order.ref_id || order.trxId || urlRefId;
+
+      // Realtime status check to detect Digiflazz / GAS API failure or refund
+      if (refId && typeof LapakkitaAPI !== 'undefined') {
+        try {
+          const res = await LapakkitaAPI.checkRealtimeStatus(refId);
+          if (res.success && res.data) {
+            const rawStatus = String(res.data.transaksi_status || res.data.status || '').toLowerCase();
+            const sn = res.data.sn || '';
+            if (rawStatus.includes('refund') || rawStatus.includes('direfund') || rawStatus.includes('gagal') || rawStatus.includes('failed')) {
+              order.isRefund = true;
+              order.status = 'REFUND';
+              order.rawStatus = 'Gagal / Direfund';
+            } else if (rawStatus.includes('sukses') || rawStatus.includes('success')) {
+              order.status = 'SUCCESS';
+              if (sn) order.sn = sn;
+            }
+            if (res.data.harga_jual || res.data.nominal || res.data.amount) {
+              order.price = Number(res.data.harga_jual || res.data.nominal || res.data.amount || order.price);
+            }
+            if (res.data.produk_nama || res.data.keterangan) {
+              order.productName = res.data.produk_nama || res.data.keterangan || order.productName;
+            }
+            if (res.data.no_tujuan || res.data.customer_no) {
+              order.targetId = res.data.no_tujuan || res.data.customer_no || order.targetId;
+            }
+            localStorage.setItem('lapakkita_current_order', JSON.stringify(order));
+          }
+        } catch(e) {
+          console.warn("Status realtime check fallback:", e);
+        }
+      }
+
+      // Hide loading spinner & show receipt container with actual data
+      if (loadingState) loadingState.style.display = 'none';
+      if (receiptMainContainer) {
+        receiptMainContainer.classList.remove('hidden');
+        receiptMainContainer.style.display = 'block';
+      }
+
+      renderReceiptPage(order);
+    });
+
+    function renderReceiptPage(order) {
+      const s = String(order.status || order.rawStatus || '').toUpperCase();
+      const isRefundOrFailed = order.isRefund || s.includes('REFUND') || s.includes('DIREFUND') || s.includes('GAGAL') || s.includes('FAILED');
+
+      document.getElementById('receiptTrxId').textContent = order.ref_id || order.trxId || '-';
+      document.getElementById('receiptProduct').textContent = order.productName || order.sku_code || 'Produk Digital';
+      document.getElementById('receiptTarget').textContent = order.targetId || order.customer_no || '-';
+      document.getElementById('receiptPayment').textContent = order.paymentMethod || 'QRIS';
+      document.getElementById('receiptDate').textContent = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
+
+      const iconBg = document.getElementById('statusIconBg');
+      const iconEl = document.getElementById('statusIcon');
+      const titleEl = document.getElementById('statusTitle');
+      const subtitleEl = document.getElementById('statusSubtitle');
+      const snBox = document.getElementById('snBox');
+      const statusTextEl = document.getElementById('receiptStatus');
+      const priceEl = document.getElementById('receiptPrice');
+
+      if (isRefundOrFailed) {
+        document.title = 'LapakKita - Transaksi Gagal / Refund';
+
+        if (iconBg) iconBg.className = 'w-20 h-20 rounded-full bg-rose-500/20 border-2 border-rose-500 text-rose-500 flex items-center justify-center mx-auto shadow-lg';
+        if (iconEl) {
+          iconEl.className = 'material-symbols-outlined text-5xl filled text-rose-500';
+          iconEl.textContent = 'cancel';
+        }
+
+        if (titleEl) {
+          titleEl.textContent = 'Transaksi Gagal - Saldo Dikembalikan';
+          titleEl.className = 'text-2xl font-black font-display text-rose-600 dark:text-rose-400';
+        }
+
+        if (subtitleEl) {
+          subtitleEl.textContent = 'Pesanan tidak dapat diproses oleh provider. Saldo LapakPay Anda telah otomatis dikembalikan.';
+        }
+
+        if (snBox) {
+          snBox.className = 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-3.5 text-center space-y-1';
+          snBox.innerHTML = `
+            <p class="text-[10px] font-extrabold text-rose-500 uppercase tracking-wider font-display flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-xs">assignment_return</span> Status Pengembalian Saldo
+            </p>
+            <p class="text-xs font-extrabold text-rose-700 dark:text-rose-300">100% Saldo LapakPay Dikembalikan ke Akun Anda</p>
+          `;
+        }
+
+        if (statusTextEl) {
+          statusTextEl.className = 'font-bold text-rose-500';
+          statusTextEl.textContent = 'Gagal / Direfund';
+        }
+
+        if (priceEl) {
+          priceEl.innerHTML = `<span class="line-through text-slate-400 text-sm font-semibold mr-1.5">${formatRupiah(order.price || order.harga_jual || 0)}</span><span class="text-rose-500 font-extrabold">Rp0 (Direfund)</span>`;
+        }
+      } else {
+        document.title = 'LapakKita - Transaksi Sukses';
+
+        if (iconBg) iconBg.className = 'w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500 text-emerald-500 flex items-center justify-center mx-auto shadow-lg';
+        if (iconEl) {
+          iconEl.className = 'material-symbols-outlined text-5xl filled text-emerald-500';
+          iconEl.textContent = 'check_circle';
+        }
+
+        if (titleEl) {
+          titleEl.textContent = 'Transaksi Berhasil!';
+          titleEl.className = 'text-2xl font-black font-display text-slate-900 dark:text-white';
+        }
+
+        if (subtitleEl) {
+          subtitleEl.textContent = 'Top-Up digital telah berhasil diproses oleh sistem';
+        }
+
+        const snText = order.sn || order.snToken || 'SN-SUKSES-DIGIFLAZZ';
+        if (snBox) {
+          snBox.className = 'bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 text-center space-y-1';
+          snBox.innerHTML = `
+            <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider font-display">Serial Number / Kode Vouchers</p>
+            <p id="snCode" class="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 tracking-wide select-all">${snText}</p>
+            <button onclick="copyToClipboard(document.getElementById('snCode').textContent, 'Kode Serial Number')" class="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 inline-flex items-center gap-1 mt-1 font-display">
+              <span class="material-symbols-outlined text-sm">content_copy</span> Salin Kode SN
+            </button>
+          `;
+        }
+
+        if (statusTextEl) {
+          statusTextEl.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+          statusTextEl.textContent = 'Sukses';
+        }
+
+        if (priceEl) {
+          priceEl.textContent = formatRupiah(order.price || order.harga_jual || 0);
+        }
+      }
+    }
+
+    function shareReceipt() {
+      const trxId = document.getElementById('receiptTrxId').textContent;
+      const product = document.getElementById('receiptProduct').textContent;
+      const text = `Bukti Pembelian LapakKita:\nNo. Transaksi: ${trxId}\nProduk: ${product}\nStatus: SUKSES`;
+      
+      if (navigator.share) {
+        navigator.share({ title: 'Struk LapakKita', text });
+      } else {
+        copyToClipboard(text, 'Ringkasan Struk');
+      }
+    }
+  </script>
+</body>
+</html>

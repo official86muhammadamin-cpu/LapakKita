@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LapakKita - Admin Web Dashboard & Manajemen Produk</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-300">
+
+  <!-- PIN Modal Security Lock Screen -->
+  <div id="pinModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 bg-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto text-emerald-500">
+        <span class="material-symbols-outlined text-3xl">admin_panel_settings</span>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold font-display text-slate-900 dark:text-white">Verifikasi Admin</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Masukkan PIN Keamanan untuk mengakses Admin Panel</p>
+      </div>
+      
+      <div>
+        <input id="pinInput" type="password" maxlength="10" onkeyup="if(event.key==='Enter') verifyPin()" class="w-full text-center tracking-widest text-2xl font-bold py-3 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-2xl focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white outline-none font-mono" placeholder="******"/>
+        <p class="text-[11px] text-slate-400 mt-2">Masukkan PIN Keamanan Admin</p>
+      </div>
+
+      <div class="flex gap-2">
+        <a href="index.html" class="w-1/2 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors font-display text-center flex items-center justify-center">Batal</a>
+        <button id="btnVerifyPin" type="button" onclick="verifyPin()" class="w-1/2 py-3 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition-all font-display flex items-center justify-center gap-2">
+          <span>Masuk</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Main Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Kembali ke Toko">
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-tight">Admin Dashboard</h1>
+            <span class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-600 dark:text-emerald-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">LapakKita CMS</span>
+          </div>
+          <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Kelola Katalog Produk & Digiflazz SKU</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" type="button" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Ubah Mode Layar">
+          <span class="material-symbols-outlined theme-toggle-icon text-xl">dark_mode</span>
+        </button>
+
+        <button type="button" onclick="openAddModal()" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md transition-all font-display">
+          <span class="material-symbols-outlined text-sm">add_box</span>
+          <span class="hidden sm:inline">Tambah Produk</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Body Content -->
+  <main id="adminContent" class="max-w-4xl mx-auto px-4 pt-5 space-y-6 hidden">
+
+    <!-- Overview Stats Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm neon-glow-hover transition-all">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-display">Total Produk</p>
+        <h3 id="statTotal" class="text-2xl font-black font-display text-slate-900 dark:text-white mt-1">0</h3>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm neon-glow-hover transition-all">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-display">Produk Aktif</p>
+        <h3 id="statActive" class="text-2xl font-black font-display text-emerald-600 dark:text-emerald-400 mt-1">0</h3>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm neon-glow-hover transition-all">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-display">Status Populer</p>
+        <h3 id="statPopular" class="text-2xl font-black font-display text-amber-500 mt-1">0</h3>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm neon-glow-hover transition-all">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-display">Total Transaksi</p>
+        <h3 id="statOrders" class="text-2xl font-black font-display text-teal-500 mt-1">0</h3>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex border-b border-slate-200/80 dark:border-slate-800 gap-4 text-xs font-extrabold font-display">
+      <button type="button" onclick="switchAdminTab('products')" id="tabBtnProducts" class="pb-3 text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-base">inventory_2</span> Manajemen Produk
+      </button>
+      <button type="button" onclick="switchAdminTab('orders')" id="tabBtnOrders" class="pb-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-base">receipt_long</span> Log Penjualan & Profit
+      </button>
+      <button type="button" onclick="switchAdminTab('settings')" id="tabBtnSettings" class="pb-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-base">settings</span> Config Webhook API
+      </button>
+    </div>
+
+    <!-- TAB 1: MANAJEMEN PRODUK -->
+    <section id="tabProducts" class="space-y-4">
+      
+      <!-- Filter Bar -->
+      <div class="flex flex-col sm:flex-row justify-between gap-3 items-center bg-white dark:bg-slate-900 p-3.5 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm">
+        <div class="relative w-full sm:w-72">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+          <input id="adminSearchInput" type="text" oninput="renderAdminProducts()" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl pl-9 pr-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="Cari nama, SKU, atau brand..."/>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
+          <select id="adminCategoryFilter" onchange="renderAdminProducts()" class="bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold py-2 px-3 outline-none text-slate-700 dark:text-slate-300">
+            <option value="all">Semua Kategori</option>
+            <option value="Game">Game</option>
+            <option value="Pulsa">Pulsa</option>
+            <option value="Paket Data">Paket Data</option>
+            <option value="PLN">PLN Listrik</option>
+            <option value="E-Wallet">E-Wallet</option>
+          </select>
+
+          <button type="button" onclick="syncCatalogFromGas()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-sm transition-all flex items-center gap-1 whitespace-nowrap font-display">
+            <span class="material-symbols-outlined text-xs">sync</span> Sync dari GAS API
+          </button>
+
+          <button type="button" onclick="resetProductsToDefault()" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-2xl transition-colors whitespace-nowrap font-display">
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="adminProductsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG PENJUALAN & PROFIT -->
+    <section id="tabOrders" class="space-y-4 hidden">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4.5 shadow-sm space-y-3">
+        <div class="flex justify-between items-center border-b pb-3 border-slate-100 dark:border-slate-800">
+          <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Riwayat Transaksi Pembeli</h2>
+          <button type="button" onclick="renderAdminOrders()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-display">
+            <span class="material-symbols-outlined text-xs">refresh</span> Refresh Log
+          </button>
+        </div>
+
+        <div id="adminOrdersContainer" class="space-y-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONFIG WEBHOOK API -->
+    <section id="tabSettings" class="space-y-4 hidden">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-500">
+            <span class="material-symbols-outlined">api</span>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold font-display text-slate-900 dark:text-white">Google Apps Script & Digiflazz Webhook URL</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Konfigurasi endpoint API backend yang menerima pesanan</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Webhook URL (Google Apps Script / n8n)</label>
+          <input id="webhookUrlInput" type="text" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 text-xs font-mono font-semibold text-slate-900 dark:text-white focus:border-emerald-500 outline-none"/>
+          <p class="text-[11px] text-slate-400">Default: https://script.google.com/macros/s/AKfycbxRgnDgrnXS_Gu2E1Gj7LYBG9tuBMdkTXWl-pJe0pfaPI_vjQXZ9HOXfksgBoru5zrALg/exec</p>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="saveWebhookUrlSetting()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-sm transition-all font-display">Simpan Konfigurasi</button>
+          <button type="button" onclick="testWebhookConnection()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors font-display">Uji Tes Koneksi</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div id="productModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 id="modalTitle" class="text-base font-extrabold font-display text-slate-900 dark:text-white">Tambah Produk Baru</h3>
+        <button type="button" onclick="closeProductModal()" class="p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="productForm" onsubmit="handleProductSubmit(event)" class="space-y-3.5">
+        <input id="productIdInput" type="hidden"/>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Produk</label>
+            <input id="formName" type="text" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="Contoh: Genshin Impact Genesis"/>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode Brand (Kategori Internal)</label>
+            <input id="formBrand" type="text" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="Contoh: GI atau MLBB"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kategori Utama</label>
+            <select id="formCategory" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none">
+              <option value="Game">Game</option>
+              <option value="Pulsa">Pulsa</option>
+              <option value="Paket Data">Paket Data</option>
+              <option value="PLN">PLN Listrik</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode SKU Digiflazz (Default)</label>
+            <input id="formSku" type="text" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="Contoh: mlbb_weekly_pass"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Harga Jual Mulai (Rp)</label>
+            <input id="formPrice" type="number" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="27500"/>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Ikon Material Symbol</label>
+            <input id="formIcon" type="text" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="sports_esports"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">URL Foto / Gambar Produk (Opsional)</label>
+          <input id="formImageUrl" type="url" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="https://domain.com/gambar-produk.png"/>
+          <p class="text-[10px] text-slate-400 mt-1">Tempel link gambar dari internet (contoh: JPG/PNG/WebP). Jika kosong, akan menggunakan ikon bawaan.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Deskripsi Ringkas</label>
+          <input id="formDesc" type="text" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 outline-none" placeholder="Top-up instan 24 jam"/>
+        </div>
+
+        <div class="flex items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="formIsPopular" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Tampilkan di Produk Populer</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="formIsActive" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Status Aktif (Tampil di Toko)</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors font-display">Batal</button>
+          <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all font-display">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAIL VARIAN MODAL -->
+  <div id="variantDetailModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 w-full max-w-xl shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="variantModalTitle" class="text-base font-extrabold font-display text-slate-900 dark:text-white">Rincian Varian Produk</h3>
+          <p id="variantModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Daftar nominal variasi yang terkelompokkan per Tipe</p>
+        </div>
+        <button type="button" onclick="closeVariantDetailModal()" class="p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div id="variantModalBody" class="space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" onclick="closeVariantDetailModal()" class="px-5 py-2 bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs rounded-xl hover:bg-slate-800 transition-colors font-display">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('lapakkita_admin_authenticated') === 'true') {
+        document.getElementById('pinModal').classList.add('hidden');
+        document.getElementById('adminContent').classList.remove('hidden');
+        initAdminDashboard();
+      }
+    });
+
+    async function verifyPin() {
+      const pinInput = document.getElementById('pinInput');
+      const pin = (pinInput.value || '').trim();
+      const btn = document.getElementById('btnVerifyPin');
+
+      if (!pin) {
+        showToast('Masukkan PIN Admin terlebih dahulu.', 'error');
+        pinInput.focus();
+        return;
+      }
+
+      // Tampilkan indikator loading pada tombol Masuk
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-not-allowed');
+      btn.innerHTML = `
+        <span class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+        <span>Memverifikasi...</span>
+      `;
+
+      try {
+        const result = await LapakkitaAPI.verifyAdminPin(pin);
+
+        if (result.success) {
+          sessionStorage.setItem('lapakkita_admin_authenticated', 'true');
+          document.getElementById('pinModal').classList.add('hidden');
+          document.getElementById('adminContent').classList.remove('hidden');
+          showToast(result.message || 'Verifikasi Admin Berhasil!', 'success');
+          initAdminDashboard();
+        } else {
+          showToast(result.message || 'PIN Admin salah! Periksa PIN di Sheet Config.', 'error');
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      } catch (err) {
+        showToast('Gagal terhubung: ' + (err.message || 'Terjadi kesalahan jaringan'), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    async function initAdminDashboard() {
+      renderAdminProducts();
+      renderAdminOrders();
+      document.getElementById('webhookUrlInput').value = LapakkitaAPI.getWebhookUrl();
+      await syncCatalogFromGas(true);
+    }
+
+    async function syncCatalogFromGas(silent = false) {
+      if (!silent) showToast('Mengambil data katalog live dari Google Apps Script...', 'info');
+      const res = await ProductManager.fetchFromGas();
+      if (res.success) {
+        if (!silent) showToast(`Berhasil sinkronisasi ${res.rawCount || ''} produk dari GAS API!`, 'success');
+      } else {
+        if (!silent) showToast('Gagal terhubung ke GAS API. Menampilkan produk lokal.', 'info');
+      }
+      renderAdminProducts();
+    }
+
+    function switchAdminTab(tabName) {
+      document.getElementById('tabProducts').classList.add('hidden');
+      document.getElementById('tabOrders').classList.add('hidden');
+      document.getElementById('tabSettings').classList.add('hidden');
+
+      document.getElementById('tabBtnProducts').className = 'pb-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1.5 transition-colors';
+      document.getElementById('tabBtnOrders').className = 'pb-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1.5 transition-colors';
+      document.getElementById('tabBtnSettings').className = 'pb-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1.5 transition-colors';
+
+      if (tabName === 'products') {
+        document.getElementById('tabProducts').classList.remove('hidden');
+        document.getElementById('tabBtnProducts').className = 'pb-3 text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-1.5 transition-colors';
+        renderAdminProducts();
+      } else if (tabName === 'orders') {
+        document.getElementById('tabOrders').classList.remove('hidden');
+        document.getElementById('tabBtnOrders').className = 'pb-3 text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-1.5 transition-colors';
+        renderAdminOrders();
+      } else if (tabName === 'settings') {
+        document.getElementById('tabSettings').classList.remove('hidden');
+        document.getElementById('tabBtnSettings').className = 'pb-3 text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-1.5 transition-colors';
+      }
+    }
+
+    function renderAdminProducts() {
+      const container = document.getElementById('adminProductsContainer');
+      const category = document.getElementById('adminCategoryFilter').value;
+      const search = document.getElementById('adminSearchInput').value;
+
+      const allProducts = ProductManager.getAllProducts();
+      let filtered = allProducts;
+
+      if (category && category !== 'all') {
+        filtered = filtered.filter(p => p.category.toLowerCase() === category.toLowerCase());
+      }
+      if (search && search.trim() !== '') {
+        const q = search.toLowerCase().trim();
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.skuCode.toLowerCase().includes(q));
+      }
+
+      document.getElementById('statTotal').textContent = allProducts.length;
+      document.getElementById('statActive').textContent = allProducts.filter(p => p.isActive !== false).length;
+      document.getElementById('statPopular').textContent = allProducts.filter(p => p.isPopular).length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 text-center space-y-2">
+            <span class="material-symbols-outlined text-4xl text-slate-400">inventory_2</span>
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Tidak ada produk ditemukan</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const variantCount = p.variants ? p.variants.length : 0;
+        return `
+          <div class="bg-white dark:bg-slate-900 border ${p.isActive ? 'border-slate-200/80 dark:border-slate-800' : 'border-rose-300 dark:border-rose-900/50 bg-rose-50/20'} rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3 relative neon-glow-hover transition-all">
+            <div class="flex justify-between items-start gap-3">
+              <div class="flex gap-3">
+                <div class="w-12 h-12 rounded-2xl ${p.isActive ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'} flex items-center justify-center shrink-0 overflow-hidden relative">
+                  ${(p.imageUrl || p.logo) && String(p.imageUrl || p.logo).trim() !== '' ? 
+                    `<img src="${(p.imageUrl || p.logo).trim()}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+                     <div class="w-full h-full items-center justify-center hidden"><span class="material-symbols-outlined text-2xl">${p.icon || 'view_in_ar'}</span></div>` :
+                    `<span class="material-symbols-outlined text-2xl">${p.icon || 'view_in_ar'}</span>`
+                  }
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-xs font-bold font-display text-slate-900 dark:text-white">${p.name}</h3>
+                    <span class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[9px] font-extrabold px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">${variantCount} Varian</span>
+                    ${p.isPopular ? '<span class="bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[9px] font-extrabold px-2 py-0.5 rounded-full">POPULER</span>' : ''}
+                    ${!p.isActive ? '<span class="bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[9px] font-extrabold px-2 py-0.5 rounded-full">NON-AKTIF</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Brand: <span class="font-semibold text-slate-700 dark:text-slate-300">${p.brand}</span> | Kat: ${p.category}</p>
+                  <p class="text-xs font-extrabold font-display text-emerald-600 dark:text-emerald-400 mt-1">Mulai ${formatRupiah(p.minPrice || 10000)}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="toggleActiveStatus('${p.id}')" title="${p.isActive ? 'Matikan Produk' : 'Aktifkan Produk'}" class="p-1.5 rounded-xl ${p.isActive ? 'bg-emerald-500/20 text-emerald-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'} transition-colors">
+                  <span class="material-symbols-outlined text-base">${p.isActive ? 'toggle_on' : 'toggle_off'}</span>
+                </button>
+                <button type="button" onclick="togglePopularStatus('${p.id}')" title="Toggle Banner Populer" class="p-1.5 rounded-xl ${p.isPopular ? 'bg-amber-500/20 text-amber-500' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'} transition-colors">
+                  <span class="material-symbols-outlined text-base">star</span>
+                </button>
+                <button type="button" onclick="openEditModal('${p.id}')" title="Edit Produk" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+                  <span class="material-symbols-outlined text-base">edit</span>
+                </button>
+                <button type="button" onclick="handleDeleteProduct('${p.id}')" title="Hapus Produk" class="p-1.5 rounded-xl bg-rose-500/10 text-rose-500 transition-colors">
+                  <span class="material-symbols-outlined text-base">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+              <button type="button" onclick="openVariantDetailModal('${p.id}')" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-display">
+                <span class="material-symbols-outlined text-sm">read_more</span>
+                <span>Lihat Detail Rincian Varian (${variantCount})</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openVariantDetailModal(id) {
+      const product = ProductManager.getAllProducts().find(p => p.id === id);
+      if (!product) return;
+
+      document.getElementById('variantModalTitle').textContent = `Detail Varian Produk: ${product.name}`;
+      document.getElementById('variantModalSubtitle').textContent = `Total ${product.variants ? product.variants.length : 0} nominal variasi terkelompok per Tipe`;
+
+      const container = document.getElementById('variantModalBody');
+
+      if (!product.variants || product.variants.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada rincian varian untuk produk ini.</p>`;
+      } else {
+        const typeGroups = {};
+        product.variants.forEach(v => {
+          const tipe = v.tipe || 'Umum';
+          if (!typeGroups[tipe]) typeGroups[tipe] = [];
+          typeGroups[tipe].push(v);
+        });
+
+        let html = '';
+        Object.keys(typeGroups).forEach(tipe => {
+          const items = typeGroups[tipe];
+          html += `
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 space-y-2">
+              <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white uppercase tracking-wider font-display">
+                  <span class="material-symbols-outlined text-sm text-emerald-500">category</span>
+                  <span>Tipe: ${tipe}</span>
+                </div>
+                <span class="text-[10px] font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">${items.length} Variasi</span>
+              </div>
+              <div class="space-y-1.5">
+                ${items.map(v => `
+                  <div class="flex justify-between items-center bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs">
+                    <div>
+                      <p class="font-bold font-display text-slate-900 dark:text-white">${v.name}</p>
+                      <p class="text-[10px] text-slate-400 font-mono mt-0.5">SKU: <span class="text-slate-800 dark:text-slate-200 font-bold">${v.sku}</span></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold font-display text-emerald-600 dark:text-emerald-400">${formatRupiah(v.priceJual)}</p>
+                      <p class="text-[10px] text-slate-400">Modal: ${formatRupiah(v.priceModal || 0)} | <span class="text-emerald-500 font-bold">Profit: ${formatRupiah((v.priceJual || 0) - (v.priceModal || 0))}</span></p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }
+
+      document.getElementById('variantDetailModal').classList.remove('hidden');
+    }
+
+    function closeVariantDetailModal() {
+      document.getElementById('variantDetailModal').classList.add('hidden');
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById('adminOrdersContainer');
+      const history = JSON.parse(localStorage.getItem('lapakkita_order_history') || '[]');
+
+      document.getElementById('statOrders').textContent = history.length;
+
+      if (history.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada transaksi pembeli.</p>`;
+        return;
+      }
+
+      container.innerHTML = history.map(ord => `
+        <div class="flex justify-between items-center p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 text-xs">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold font-mono text-slate-900 dark:text-white">${ord.ref_id || ord.trxId}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${ord.status === 'SUCCESS' || ord.status === 'Sukses' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}">${ord.status}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tujuan: ${ord.targetId || ord.customer_no} | Produk: ${ord.productName || ord.sku_code}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-black font-display text-emerald-600 dark:text-emerald-400">${formatRupiah(ord.price || ord.harga_jual)}</p>
+            <p class="text-[10px] text-slate-400">${new Date(ord.createdAt).toLocaleTimeString('id-ID')}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleActiveStatus(id) {
+      const state = ProductManager.toggleActive(id);
+      showToast(`Status produk berhasil diubah ke ${state ? 'AKTIF' : 'NON-AKTIF'}`, 'info');
+      renderAdminProducts();
+    }
+
+    function togglePopularStatus(id) {
+      const state = ProductManager.togglePopular(id);
+      showToast(`Status Populer diubah ke ${state ? 'AKTIF' : 'NON-AKTIF'}`, 'info');
+      renderAdminProducts();
+    }
+
+    function handleDeleteProduct(id) {
+      if (confirm('Yakin ingin menghapus produk ini dari katalog?')) {
+        ProductManager.deleteProduct(id);
+        showToast('Produk berhasil dihapus!', 'success');
+        renderAdminProducts();
+      }
+    }
+
+    function resetProductsToDefault() {
+      if (confirm('Atur ulang seluruh katalog produk ke bawaan awal?')) {
+        ProductManager.resetToDefault();
+        showToast('Katalog produk direset ke default!', 'success');
+        renderAdminProducts();
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Tambah Produk Baru';
+      document.getElementById('productIdInput').value = '';
+      document.getElementById('productForm').reset();
+      document.getElementById('formImageUrl').value = '';
+      document.getElementById('formIsActive').checked = true;
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const product = ProductManager.getAllProducts().find(p => p.id === id);
+      if (!product) return;
+
+      document.getElementById('modalTitle').textContent = 'Edit Detail Produk';
+      document.getElementById('productIdInput').value = product.id;
+      document.getElementById('formName').value = product.name;
+      document.getElementById('formBrand').value = product.brand;
+      document.getElementById('formCategory').value = product.category;
+      document.getElementById('formSku').value = product.skuCode;
+      document.getElementById('formPrice').value = product.minPrice;
+      document.getElementById('formIcon').value = product.icon || 'sports_esports';
+      document.getElementById('formImageUrl').value = product.imageUrl || '';
+      document.getElementById('formDesc').value = product.description || '';
+      document.getElementById('formIsPopular').checked = !!product.isPopular;
+      document.getElementById('formIsActive').checked = product.isActive !== false;
+
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('productIdInput').value;
+      const data = {
+        name: document.getElementById('formName').value,
+        brand: document.getElementById('formBrand').value,
+        category: document.getElementById('formCategory').value,
+        skuCode: document.getElementById('formSku').value,
+        minPrice: parseInt(document.getElementById('formPrice').value) || 10000,
+        icon: document.getElementById('formIcon').value,
+        imageUrl: document.getElementById('formImageUrl').value.trim(),
+        description: document.getElementById('formDesc').value,
+        isPopular: document.getElementById('formIsPopular').checked,
+        isActive: document.getElementById('formIsActive').checked
+      };
+
+      if (id) {
+        ProductManager.updateProduct(id, data);
+        showToast('Detail produk berhasil diperbarui!', 'success');
+      } else {
+        ProductManager.addProduct(data);
+        showToast('Produk baru berhasil ditambahkan!', 'success');
+      }
+
+      closeProductModal();
+      renderAdminProducts();
+    }
+
+    function saveWebhookUrlSetting() {
+      const url = document.getElementById('webhookUrlInput').value;
+      LapakkitaAPI.setWebhookUrl(url);
+      showToast('Konfigurasi Webhook URL berhasil disimpan!', 'success');
+    }
+
+    async function testWebhookConnection() {
+      showToast('Menguji koneksi Webhook Apps Script...', 'info');
+      const res = await LapakkitaAPI.sendToWebhook('TEST_PING', { customer_no: '081234567890' });
+      if (res.success) {
+        showToast('Uji koneksi sukses! Webhook merespons.', 'success');
+      } else {
+        showToast('Webhook offline. Mode simulasi aktif.', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
